@@ -6,6 +6,7 @@ import { CaseTerminal } from "./CaseTerminal";
 import { CodeField } from "./CodeField";
 import { IntakeTerminal } from "./IntakeTerminal";
 import { RewriteHeadline } from "./RewriteHeadline";
+import { ResumeViewer } from "./ResumeViewer";
 import { RotatingSkill } from "./RotatingSkill";
 
 const links = [
@@ -18,6 +19,7 @@ export function Landing() {
   const [hovered, setHovered] = useState<string | null>(null);
   const [active, setActive] = useState<Offer | null>(null);
   const [intakeOpen, setIntakeOpen] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(false);
   const spotlight = Boolean(hovered && !active);
 
   return (
@@ -42,9 +44,9 @@ export function Landing() {
                 {l.label}
               </a>
             ))}
-            <a href={site.resumeUrl} download className="text-snow hover:text-blue">
-              résumé ↓
-            </a>
+            <button onClick={() => setResumeOpen(true)} className="text-snow hover:text-blue">
+              résumé
+            </button>
           </nav>
         </header>
 
@@ -65,13 +67,12 @@ export function Landing() {
               >
                 tell me your problem →
               </button>
-              <a
-                href={site.resumeUrl}
-                download
+              <button
+                onClick={() => setResumeOpen(true)}
                 className="border border-edge px-5 py-3 transition-colors hover:border-snow"
               >
-                download résumé
-              </a>
+                read résumé
+              </button>
             </div>
             {/* credibility */}
             <p className="mt-6 text-xs text-dim">
@@ -179,6 +180,7 @@ export function Landing() {
       </div>
 
       <IntakeTerminal open={intakeOpen} onClose={() => setIntakeOpen(false)} />
+      <ResumeViewer open={resumeOpen} onClose={() => setResumeOpen(false)} />
     </>
   );
 }

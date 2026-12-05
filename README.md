@@ -18,6 +18,7 @@ A one-screen portfolio for an AI engineer who listens first, breaks problems dow
 | **Rotating skills** | The top terminal line cycles through skills: agentic & voice AI, LangGraph, Python, Golang, Java Spring Boot… |
 | **Case-study terminals** | Click a row to print *listened → broke it down → built → proved*, then ask questions about the project. |
 | **Receipts** | Every claim links to its evidence: the repo, the eval scorecard or the résumé. |
+| **In-page résumé** | *read résumé* opens the PDF in a terminal-styled viewer, with open-in-new-tab and download. Phones get a button instead of an embedded PDF. |
 | **Terminal intake** | *tell me your problem* opens a step-by-step terminal that collects the brief and a meeting time and delivers it to Telegram. |
 
 Everything respects `prefers-reduced-motion`, and the full headline is always available to screen readers and search engines.
@@ -47,6 +48,7 @@ src/
 │   ├── RotatingSkill.tsx     # skill ticker on the top line
 │   ├── CaseTerminal.tsx      # inline case study + Q&A
 │   ├── IntakeTerminal.tsx    # "tell me your problem" pop-up
+│   ├── ResumeViewer.tsx      # in-page résumé reader
 │   └── TerminalWindow.tsx    # shared terminal chrome
 ├── lib/answer.ts             # picks Q&A answers: exact → scored keywords → case-study intents → fallback
 └── content/site.ts           # ALL copy: headline, skills, offer rows, Q&A, links
