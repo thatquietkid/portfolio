@@ -215,7 +215,6 @@ export const offer: Offer[] = [
 
 export const credibility = [
   "★ winner · Masters’ Union Applied AI Challenge",
-  "problem set by InsuranceDekho",
 ];
 
 // Google Calendar appointment schedule.

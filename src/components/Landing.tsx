@@ -78,8 +78,6 @@ export function Landing() {
             <p className="mt-6 text-xs text-dim">
               <span className="text-blue">{credibility[0].slice(0, 1)}</span>
               {credibility[0].slice(1)}
-              <span className="mx-2 text-edge">|</span>
-              {credibility[1]}
             </p>
           </section>
 
