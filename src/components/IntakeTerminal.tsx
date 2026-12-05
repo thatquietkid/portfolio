@@ -8,13 +8,13 @@ import { TerminalWindow } from "./TerminalWindow";
  * "Tell me your problem" intake, as a terminal pop-up.
  * Flow: hiring or building → the problem → meeting (pick a time / booking link)
  *       → name → email → review → send.
- * MOCKUP: "send" is simulated. The real version POSTs to a server route that
- * forwards the brief to Nitin's Telegram bot and emails the visitor a copy.
+ * "send" POSTs to /api/intake, which forwards the brief to Nitin's Telegram bot.
+ * On failure the visitor gets an email fallback, so no lead is lost.
  */
 
 type Path = "hiring" | "building";
 type Meet = "pick" | "link";
-type Step = "path" | "problem" | "meet" | "when" | "name" | "email" | "review" | "sending" | "done";
+type Step = "path" | "problem" | "meet" | "when" | "name" | "email" | "review" | "sending" | "done" | "failed";
 type Line = { q: string; a: string };
 
 const tz = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -32,6 +32,7 @@ export function IntakeTerminal({ open, onClose }: { open: boolean; onClose: () =
   const [history, setHistory] = useState<Line[]>([]);
   const [error, setError] = useState("");
   const [sendLog, setSendLog] = useState<string[]>([]);
+  const [honeypot, setHoneypot] = useState("");
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
 
@@ -48,6 +49,7 @@ export function IntakeTerminal({ open, onClose }: { open: boolean; onClose: () =
     setEmail("");
     setError("");
     setSendLog([]);
+    setHoneypot("");
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [open]);
 
@@ -77,6 +79,7 @@ export function IntakeTerminal({ open, onClose }: { open: boolean; onClose: () =
     review: "look right? press enter to send",
     sending: "",
     done: "",
+    failed: "",
   };
 
   function choosePath(p: Path) {
@@ -117,13 +120,39 @@ export function IntakeTerminal({ open, onClose }: { open: boolean; onClose: () =
 
   async function send() {
     setStep("sending");
-    const lines = ["packing your brief…", "→ sending to Nitin on Telegram", "✓ delivered to Nitin"];
-    for (const l of lines) {
-      await new Promise((r) => setTimeout(r, 550));
-      setSendLog((s) => [...s, l]);
+    setSendLog(["packing your brief…", "→ sending to Nitin on Telegram"]);
+    let ok = false;
+    let message = "couldn't deliver right now";
+    try {
+      const res = await fetch("/api/intake", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          path,
+          problem: problem.trim(),
+          meet,
+          date: meet === "pick" ? date : undefined,
+          time: meet === "pick" ? time : undefined,
+          timezone: tz(),
+          name: name.trim(),
+          email: email.trim(),
+          website: honeypot,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      ok = res.ok && Boolean(data.ok);
+      if (!ok && data.error) message = data.error;
+    } catch {
+      message = "network error";
     }
-    await new Promise((r) => setTimeout(r, 300));
-    setStep("done");
+    if (ok) {
+      setSendLog((s) => [...s, "✓ delivered to Nitin"]);
+      await new Promise((r) => setTimeout(r, 400));
+      setStep("done");
+    } else {
+      setSendLog((s) => [...s, `✕ ${message}`]);
+      setStep("failed");
+    }
   }
 
   const isText = step === "problem" || step === "name" || step === "email";
@@ -137,7 +166,7 @@ export function IntakeTerminal({ open, onClose }: { open: boolean; onClose: () =
       aria-label="Tell me your problem"
     >
       <TerminalWindow
-        title="nitin@portfolio: ~/intake · mockup"
+        title="nitin@portfolio: ~/intake"
         onClose={onClose}
         bodyRef={bodyRef}
         className="intake-pop h-[min(560px,85dvh)] w-full max-w-2xl"
@@ -158,7 +187,7 @@ export function IntakeTerminal({ open, onClose }: { open: boolean; onClose: () =
           ))}
         </ul>
 
-        {step !== "sending" && step !== "done" && (
+        {step !== "sending" && step !== "done" && step !== "failed" && (
           <div className="mt-3">
             <p className="text-snow">
               <span className="text-blue">?</span> {prompts[step]}
@@ -236,6 +265,18 @@ export function IntakeTerminal({ open, onClose }: { open: boolean; onClose: () =
                   </div>
                 )}
                 {step === "review" && (
+                  <input
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                    className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                  />
+                )}
+                {step === "review" && (
                   <button
                     ref={inputRef as unknown as React.Ref<HTMLButtonElement>}
                     type="submit"
@@ -252,14 +293,40 @@ export function IntakeTerminal({ open, onClose }: { open: boolean; onClose: () =
           </div>
         )}
 
-        {(step === "sending" || step === "done") && (
+        {(step === "sending" || step === "done" || step === "failed") && (
           <ul className="mt-4 space-y-1">
             {sendLog.map((l) => (
-              <li key={l} className={l.startsWith("✓") ? "text-blue" : "text-dim"}>
+              <li
+                key={l}
+                className={l.startsWith("✓") ? "text-blue" : l.startsWith("✕") ? "text-[#ff6b6b]" : "text-dim"}
+              >
                 {l}
               </li>
             ))}
           </ul>
+        )}
+
+        {step === "failed" && (
+          <div className="mt-4 space-y-3 border-t border-edge pt-4">
+            <p className="text-snow">that didn&apos;t go through, sorry. two options:</p>
+            <div className="flex flex-wrap gap-3">
+              <button onClick={send} className="bg-blue px-4 py-2 font-semibold text-void hover:bg-snow">
+                ↻ try again
+              </button>
+              <a
+                href={`mailto:${site.email}?subject=${encodeURIComponent(`Problem brief from ${name}`)}&body=${encodeURIComponent(
+                  `${problem}
+
+${meet === "pick" ? `Proposed time: ${date} ${time} (${tz()})` : "Please send your booking link."}
+
+${name} · ${email}`,
+                )}`}
+                className="border border-edge px-4 py-2 hover:border-snow"
+              >
+                email it instead
+              </a>
+            </div>
+          </div>
         )}
 
         {step === "done" && (
