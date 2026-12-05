@@ -66,9 +66,31 @@ export const offer: Offer[] = [
       proved: "Accuracy 71.7% → 97.1%, fraud caught 54.8% → 91.8%, 75% of cases need no reviewer.",
     },
     qa: [
-      { q: "how does fraud detection work?", keys: ["fraud", "detect", "forensic"], a: "Forensics flag old videos, screen replays and wrong vehicles; OCR checks plate and chassis. Models only report observations. A deterministic rules engine makes the call." },
-      { q: "what's the stack?", keys: ["stack", "tech", "built with", "model"], a: "Python + FastAPI backend, React front end, YOLO11m for damage, OCR for identity, Gemini as an optional vision provider." },
-      { q: "why not let the model decide?", keys: ["why", "decide", "model decide", "rules"], a: "Insurance decisions need to be explainable and consistent. Models notice; rules decide in a fixed SOP order, with human sign-off on hard cases." },
+      {
+        q: "how does fraud detection work?",
+        keys: ["fraud", "fraudulent", "detect", "detection", "forensic", "forensics", "fake", "screen replay", "old video", "wrong vehicle", "cheat"],
+        a: "fraud forensics flag the classic tricks: an old video, a screen being filmed instead of the car, or the wrong vehicle. OCR reads the plate and chassis number to confirm identity. the models only report what they observe; the rules engine decides. fraud caught went from 54.8% to 91.8%.",
+      },
+      {
+        q: "why not let the model decide?",
+        keys: ["let the model", "model decide", "why not", "ai decide", "rules engine", "rule engine", "deterministic", "sop", "explainable", "trust"],
+        a: "insurance decisions have to be consistent and explainable. a model is great at noticing a dent or a screen replay, and bad at being accountable. so models only observe, a deterministic rules engine applies the SOP in a fixed order, and people sign off on the hard cases. that's how 75% of cases need no reviewer while 0 genuine customers get flagged.",
+      },
+      {
+        q: "what's the stack?",
+        keys: ["stack", "tech", "technology", "technologies", "built with", "language", "languages", "framework", "frameworks", "yolo", "library", "libraries", "tools", "model", "models", "ai models"],
+        a: "Python + FastAPI for the backend, React for the phone-first web app, YOLO11m for damage detection, OCR for identity checks, and Gemini as an optional vision provider. the decisions themselves come from a plain rules engine, not a model.",
+      },
+      {
+        q: "how does the customer use it?",
+        keys: ["customer", "user", "phone", "capture", "camera", "flow", "experience", "guided", "shots"],
+        a: "the customer is guided through the SOP's 12 shots on their phone in one recording: close-up, full view, next angle. reviewers then get a console that jumps the video to the exact moment of each finding.",
+      },
+      {
+        q: "what was your team and context?",
+        keys: ["team", "role", "competition", "challenge", "win", "won", "winner", "insurancedekho", "masters union", "hackathon", "award"],
+        a: "a team of four, solving a problem set by InsuranceDekho in the Masters’ Union Applied AI Challenge, which we won. we started by analysing 3,600 real inspection cases before building anything.",
+      },
     ],
   },
   {
@@ -87,9 +109,31 @@ export const offer: Offer[] = [
       proved: "0 screen pixels leave the PC · 392 automated tests · 27.9k lines · signed installer shipped to testers.",
     },
     qa: [
-      { q: "how does it stay private?", keys: ["privacy", "private", "pixel", "mask", "data"], a: "OCR runs on-device, so pixels never leave the PC. Emails, phone numbers, card numbers and names are masked before any LLM call." },
-      { q: "what can it actually do?", keys: ["do", "can", "feature", "command"], a: "Open/close apps, type into any window, write Excel cells and read them back, read and click web pages, set timers, take notes, summarise your clipboard." },
-      { q: "how is it safe?", keys: ["safe", "risk", "approval", "undo"], a: "No arbitrary shell. Destructive actions wait for approval; everyday ones get a 5-second undo." },
+      {
+        q: "how does it stay private?",
+        keys: ["privacy", "private", "pixel", "pixels", "mask", "masking", "leak", "personal data", "pii", "secure", "security", "cloud"],
+        a: "screen text is read with Windows OCR on the PC, so pixels never leave the machine. before anything reaches an LLM, emails, phone numbers, card numbers, names, addresses and tokens are masked. API keys live in Windows Credential Manager and never reach the UI.",
+      },
+      {
+        q: "what can it actually do?",
+        keys: ["what can", "actually do", "capable", "capabilities", "features", "feature", "commands", "command", "excel", "apps", "use cases", "examples"],
+        a: "hold Ctrl+Space and speak: open or close any installed app, type into the focused window, write Excel cells through COM and read them back, read and click web pages, set timers in the Clock app, take notes, read your screen or summarise your clipboard.",
+      },
+      {
+        q: "how does routing work?",
+        keys: ["routing", "route", "router", "tier", "tiers", "classifier", "planner", "offline", "online", "internet", "llm", "how does it decide"],
+        a: "three tiers. a rules engine handles exact commands, an on-device classifier handles fuzzier ones, and only what's left goes to a bounded LLM planner. routine tasks run fully offline.",
+      },
+      {
+        q: "how is it safe?",
+        keys: ["safe", "safety", "risk", "risky", "approval", "approve", "undo", "shell", "dangerous", "destructive", "guardrails"],
+        a: "no arbitrary shell or path execution: apps open only from the Start Menu index or an allowlist. destructive actions wait up to 30 seconds for your approval, and everyday ones like typing or Excel writes get a 5-second undo.",
+      },
+      {
+        q: "what's the stack?",
+        keys: ["stack", "tech", "technology", "built with", "language", "languages", "rust", "tauri", "framework", "react", "speech"],
+        a: "Rust across 5 crates on Tauri v2, a React + TypeScript UI, Gnani for speech-to-text, a Groq-hosted LLM for planning, and Windows OCR on-device. 27.9k lines, 392 automated tests, shipped as a signed Windows installer.",
+      },
     ],
   },
   {
@@ -99,8 +143,8 @@ export const offer: Offer[] = [
     big: "<20s",
     name: "StyleForge",
     tag: "generative fashion",
-    repo: `${GH}/styleforge_backend`,
-    receipt: { label: "repo", href: `${GH}/styleforge_backend` },
+    repo: `${GH}/styleforge`,
+    receipt: { label: "repo", href: `${GH}/styleforge` },
     case: {
       listened: "At 2+ minutes per image, virtual try-on felt like waiting for a render.",
       brokeDown: "Treat every pipeline stage as a cost that has to justify itself.",
@@ -108,8 +152,21 @@ export const offer: Offer[] = [
       proved: "Inference 120s+ → under 20s (~6× faster).",
     },
     qa: [
-      { q: "what's the pipeline?", keys: ["pipeline", "stack", "sdxl", "sam"], a: "SAM2 segments the garment and person; Stable Diffusion XL generates; edits land only where the mask says." },
-      { q: "what features does it have?", keys: ["feature", "do", "try"], a: "Virtual try-on, an “imagine” mode, AI style critique and a fabric simulator." },
+      {
+        q: "what's the pipeline?",
+        keys: ["pipeline", "stack", "tech", "built with", "language", "languages", "sdxl", "sam", "sam2", "stable diffusion", "segmentation", "segment", "model", "models", "how does it work"],
+        a: "SAM2 segments the person and the garment, and Stable Diffusion XL generates the new image, so edits land on the garment and nowhere else.",
+      },
+      {
+        q: "what features does it have?",
+        keys: ["features", "feature", "what can", "try on", "try-on", "virtual", "critique", "fabric", "imagine", "use cases"],
+        a: "virtual try-on, an “imagine” mode for new looks, AI style critique, and a fabric simulator.",
+      },
+      {
+        q: "how much faster did it get?",
+        keys: ["faster", "speed", "slow", "latency", "inference", "performance", "optimize", "optimise", "optimization", "time", "seconds"],
+        a: "inference went from 120+ seconds per image to under 20, roughly 6× faster. that's the difference between waiting for a render and actually trying something on. Nitin can walk you through the optimisation in detail: type `contact`.",
+      },
     ],
   },
   {
@@ -127,8 +184,31 @@ export const offer: Offer[] = [
       proved: "−40% failed syncs · −50% time to resolve incidents · −30% database I/O latency.",
     },
     qa: [
-      { q: "how did you fix the duplicates?", keys: ["duplicate", "invoice", "race"], a: "Traced them to a race condition; fixed it with per-line-item UUIDs and idempotent job scheduling." },
-      { q: "how did MTTR halve?", keys: ["mttr", "incident", "resolve", "debug"], a: "An async audit logger traces every request end to end, so incidents are found by reading, not guessing." },
+      {
+        q: "how did you fix the duplicate invoices?",
+        keys: ["duplicate", "duplicates", "invoice", "invoices", "race", "race condition", "idempotent", "idempotency", "concurrency"],
+        a: "traced the duplicates to a race condition, not bad data, and fixed it with per-line-item UUIDs and idempotent job scheduling.",
+      },
+      {
+        q: "how did you cut failed syncs?",
+        keys: ["sync", "syncs", "failed syncs", "retry", "retries", "backoff", "billing", "microservices", "integration"],
+        a: "built 3 Spring Boot microservices with exponential-backoff retries between the two billing systems. failed syncs dropped 40%.",
+      },
+      {
+        q: "how did MTTR halve?",
+        keys: ["mttr", "incident", "incidents", "resolve", "resolution", "debug", "debugging", "logging", "logger", "audit", "tracing", "outage"],
+        a: "an async audit logger traces each request end to end, so incidents get found by reading the trail instead of guessing. time to resolve production issues fell 50%.",
+      },
+      {
+        q: "how did you speed up the database?",
+        keys: ["database", "db", "query", "queries", "batch", "io", "i/o", "sql", "postgres", "slow queries"],
+        a: "reworked the high-volume batch pipelines and query paths, cutting database I/O latency by 30%.",
+      },
+      {
+        q: "what's the stack?",
+        keys: ["stack", "tech", "technology", "built with", "language", "languages", "java", "spring", "spring boot", "framework"],
+        a: "Java and Spring Boot microservices around two billing systems, with exponential-backoff retries, idempotent job scheduling and an async audit logger.",
+      },
     ],
   },
 ];
@@ -138,8 +218,8 @@ export const credibility = [
   "problem set by InsuranceDekho",
 ];
 
-// MOCKUP: replace with your Google Calendar appointment-schedule link.
-export const bookingUrl = "#booking-link-todo";
+// Google Calendar appointment schedule.
+export const bookingUrl = "https://calendar.app.google/2UBR62BAxrecNFe89";
 
 export const approach = [
   {

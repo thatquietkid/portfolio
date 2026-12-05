@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { Offer } from "@/content/site";
 import { TerminalWindow } from "./TerminalWindow";
+import { answer } from "@/lib/answer";
 
 /**
  * Inline case study: prints the four-step story, then lets visitors ask questions.
- * MOCKUP: answers are matched from canned Q&A by keyword. The real version would
- * answer with an LLM grounded on the project's README (RAG).
+ * Answers come from curated Q&A in content/site.ts, picked by lib/answer.ts
+ * (scored keyword match → general case-study intents → fallback).
  */
 type Entry = { kind: "cmd" | "out" | "ans" | "sys"; text: string; label?: string };
 
@@ -61,9 +62,9 @@ export function CaseTerminal({
 
   async function typeAnswer(text: string) {
     setBusy(true);
-    for (let i = 1; i <= text.length; i++) {
+    for (let i = 3; i < text.length + 3; i += 3) {
       setTyping(text.slice(0, i));
-      await new Promise((r) => setTimeout(r, 11));
+      await new Promise((r) => setTimeout(r, 12));
     }
     setTyping(null);
     setLog((l) => [...l, { kind: "ans", text }]);
@@ -85,25 +86,28 @@ export function CaseTerminal({
         `suggested: ${offer.qa.map((x) => `"${x.q}"`).join(" · ")}  |  commands: repo · contact · clear · exit`,
       );
     }
-    if (lower === "repo") {
-      if (offer.repo) window.open(offer.repo, "_blank", "noopener");
-      return typeAnswer(offer.repo ? `opening ${offer.repo}` : "no public repo for this one; it was client work.");
-    }
-    if (lower === "contact" || lower.includes("hire") || lower.includes("talk")) {
-      onContact();
-      return;
-    }
-    const hit = offer.qa.find((x) => x.keys.some((k) => lower.includes(k)));
-    typeAnswer(
-      hit
-        ? hit.a
-        : "good question, and that one deserves a real answer from Nitin. type `contact` to send it to him.",
-    );
+    if (lower === "repo") return openRepo();
+    if (lower === "contact") return openContact();
+
+    const reply = answer(q, offer);
+    if (reply.kind === "repo") return openRepo();
+    if (reply.kind === "contact") return openContact();
+    typeAnswer(reply.text);
+  }
+
+  function openRepo() {
+    if (offer.repo) window.open(offer.repo, "_blank", "noopener");
+    typeAnswer(offer.repo ? `opening ${offer.repo}` : "no public repo for this one: it was work at a company. the résumé has the details.");
+  }
+
+  function openContact() {
+    typeAnswer("opening the intake. it goes straight to Nitin on Telegram.");
+    setTimeout(onContact, 700);
   }
 
   return (
     <TerminalWindow
-      title={`~/work/${offer.id} · mockup`}
+      title={`~/work/${offer.id}`}
       onClose={onClose}
       bodyRef={bodyRef}
       className="h-full"
