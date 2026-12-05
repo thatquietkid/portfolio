@@ -1,30 +1,91 @@
-# Nitin — Portfolio
+# nitin.chauhan
 
-Next.js (App Router) + Tailwind. Every page is prerendered as static HTML.
+> I start with the problem, not the tool.
 
-## Edit your content (no layout code needed)
+**Live:** [nitin-chauhan.vercel.app](https://nitin-chauhan.vercel.app)
 
-| What | Where |
+A one-screen portfolio for an AI engineer who listens first, breaks problems down to first principles, ships the fix, and proves it with numbers. No scrolling sections, no template: one hero page that shows the work and invites the next problem.
+
+---
+
+## What's on the page
+
+| Piece | What it does |
 |---|---|
-| Name, headline, email, GitHub, LinkedIn, toolkit, "How I work" steps | `src/content/site.ts` |
-| Projects, case-study text, numbers | `src/content/projects.ts` |
-| Résumé PDF | `public/nitin-chauhan-resume.pdf` (replace the file to update it) |
+| **Live-rewrite headline** | Types the cliché *"I start with the tool."*, selects and deletes "tool." like an editor, then decodes *"not the tool."* out of code glyphs. |
+| **Code-field background** | A canvas of drifting code characters. Characters near the cursor turn blue. |
+| **Proof in the background** | Hover a row in *what I bring to the table* and the field spells that row's number (`91.8%`, `0px`, `<20s`, `-40%`) while the headline steps back. |
+| **Rotating skills** | The top terminal line cycles through skills: agentic & voice AI, LangGraph, Python, Golang, Java Spring Boot… |
+| **Case-study terminals** | Click a row to print *listened → broke it down → built → proved*, then ask questions about the project. |
+| **Receipts** | Every claim links to its evidence: the repo, the eval scorecard or the résumé. |
+| **Terminal intake** | *tell me your problem* opens a step-by-step terminal that collects the brief and a meeting time and delivers it to Telegram. |
 
-**Numbers:** set a metric's `after` to `null` if you don't have the real figure yet.
-The site then shows a dashed `[label: ?]` placeholder instead of a made-up value.
+Everything respects `prefers-reduced-motion`, and the full headline is always available to screen readers and search engines.
 
-### Still to fill in
-- [ ] Optional: screenshots or demo videos for each case study
-- [ ] Optional: repo and live-demo links per project (`links` in `projects.ts`)
+## Projects featured
 
-## Run locally
+| Project | Proof | Repo |
+|---|---|---|
+| Motor insurance self-inspection AI · *winner, Masters’ Union Applied AI Challenge* | fraud caught 54.8% → 91.8% | [Car-Self-Inspection-AI](https://github.com/thatquietkid/Car-Self-Inspection-AI) |
+| Island · voice-first agentic desktop assistant | 0 screen pixels sent to the cloud | [bunny](https://github.com/thatquietkid/bunny) |
+| StyleForge · generative fashion | inference 120s+ → <20s | [styleforge](https://github.com/thatquietkid/styleforge) |
+| Spartified · backend | −40% failed syncs · −50% MTTR | (company work) |
+
+## How it works
+
+```
+src/
+├── app/
+│   ├── page.tsx              # renders <Landing />
+│   ├── layout.tsx            # fonts: JetBrains Mono + Instrument Serif
+│   ├── globals.css           # black / white / blue theme tokens
+│   └── api/intake/route.ts   # POST: validates a brief, forwards it to Telegram
+├── components/
+│   ├── Landing.tsx           # the one screen: hero, offer list, state wiring
+│   ├── CodeField.tsx         # canvas background + hover-number mask
+│   ├── RewriteHeadline.tsx   # the typing / select / decode headline
+│   ├── RotatingSkill.tsx     # skill ticker on the top line
+│   ├── CaseTerminal.tsx      # inline case study + Q&A
+│   ├── IntakeTerminal.tsx    # "tell me your problem" pop-up
+│   └── TerminalWindow.tsx    # shared terminal chrome
+├── lib/answer.ts             # picks Q&A answers: exact → scored keywords → case-study intents → fallback
+└── content/site.ts           # ALL copy: headline, skills, offer rows, Q&A, links
+```
+
+**Q&A matching.** Questions in a case terminal are matched on whole words and scored, so the best answer wins instead of the first keyword hit. General questions (*results? the problem? the approach?*) are answered from the four-step case study. Anything else gets a helpful fallback that points to `contact`.
+
+**Intake delivery.** The pop-up posts to `/api/intake`, which validates every field, drops bot submissions through a hidden honeypot field, rate-limits each IP to 5 briefs per 10 minutes, and sends a formatted message through the Telegram Bot API. If delivery fails, the visitor can retry or email the brief instead.
+
+## Stack
+
+Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · Canvas 2D · Telegram Bot API · Vercel
+
+## Run it locally
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000
-npm run build   # production build check
+npm run dev          # http://localhost:3000
+npm run build        # production build check
+npm run lint
 ```
+
+To enable the intake locally, create `.env.local` (git-ignored):
+
+```env
+TELEGRAM_BOT_TOKEN=<token from @BotFather>
+TELEGRAM_CHAT_ID=<your chat id>
+```
+
+Without them the site still works; the intake shows *"intake is not configured yet"* and offers email instead.
+
+## Edit the content
+
+All text lives in [`src/content/site.ts`](src/content/site.ts): headline, skills, the four offer rows (with the number to draw, repo, receipt, case study and Q&A), credibility line, booking link and contact links. Replace `public/nitin-chauhan-resume.pdf` to update the résumé.
 
 ## Deploy
 
-Push to GitHub and import the repo at vercel.com/new, or run `npx vercel` from this folder.
+Hosted on Vercel and connected to this repo: every push to `main` deploys to production. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in the Vercel project's environment variables.
+
+---
+
+**Got a problem worth solving?** [Tell me about it](https://nitin-chauhan.vercel.app) · [LinkedIn](https://linkedin.com/in/nitin-chauhan910) · [Hugging Face](https://huggingface.co/dumbtintin)
