@@ -33,11 +33,13 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const jitter = (base: number) => base + Math.random() * base * 0.8;
 const glyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
 
-export function RewriteHeadline({ className = "" }: { className?: string }) {
+/** `play` holds the animation back until the headline is on screen. */
+export function RewriteHeadline({ className = "", play = true }: { className?: string; play?: boolean }) {
   const [frame, setFrame] = useState<Frame>(START);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
+    if (!play) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setFrame(FINAL);
@@ -100,7 +102,7 @@ export function RewriteHeadline({ className = "" }: { className?: string }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [play]);
 
   const head = frame.plain.slice(0, frame.plain.length - frame.selected);
   const sel = frame.plain.slice(frame.plain.length - frame.selected);

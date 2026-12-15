@@ -145,10 +145,6 @@ div.stack-stage > .stack-card:not(:first-child) {
   line-height: 1.05;
   color: var(--color-dim);
 }
-/* room for the two buttons, which float above the stage so they stay clickable */
-.stack-cta-space {
-  height: 120px;
-}
 @container (aspect-ratio < 1) {
   .stack-text {
     top: 7cqh;
@@ -170,9 +166,6 @@ div.stack-stage > .stack-card:not(:first-child) {
 .stack-list .stack-card {
   aspect-ratio: 16 / 10;
   border: 1px solid var(--color-edge);
-}
-.stack-list .stack-cta-space {
-  display: none;
 }
 @media (max-width: 760px) {
   .stack-list .stack-card {

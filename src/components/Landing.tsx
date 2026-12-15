@@ -16,16 +16,31 @@ const links = [
   { label: "huggingface", href: site.huggingface },
 ];
 
-export function Landing() {
+type LandingProps = {
+  /** False while the homepage waits, unseen, behind the /stack zoom. */
+  visible?: boolean;
+  /** Turns true when the homepage is first reached; starts the headline. */
+  arrived?: boolean;
+  /** On /stack the homepage is already loaded, so its links zoom instead of navigating. */
+  onStack?: () => void;
+};
+
+export function Landing({ visible = true, arrived = true, onStack }: LandingProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [active, setActive] = useState<Offer | null>(null);
   const [intakeOpen, setIntakeOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
   const spotlight = Boolean(hovered && !active);
+  const toStack = onStack
+    ? (e: React.MouseEvent) => {
+        e.preventDefault();
+        onStack();
+      }
+    : undefined;
 
   return (
     <>
-      <CodeField highlight={spotlight ? hovered : null} />
+      <CodeField highlight={spotlight ? hovered : null} paused={!visible} />
       {/* scrim keeps text readable over the moving field */}
       <div
         aria-hidden
@@ -45,7 +60,7 @@ export function Landing() {
                 {l.label}
               </a>
             ))}
-            <Link href="/stack" className="hover:text-snow">
+            <Link href="/stack" onClick={toStack} className="hover:text-snow">
               the stack
             </Link>
             <button onClick={() => setResumeOpen(true)} className="text-snow hover:text-blue">
@@ -59,10 +74,10 @@ export function Landing() {
           <section className={`transition-opacity duration-500 ${spotlight ? "lg:opacity-[0.04]" : ""}`}>
             <p className="text-xs text-dim sm:text-sm">
               <span className="text-blue">&gt;</span> {site.rolePrefix}{" "}
-              <RotatingSkill skills={site.skills} />
+              <RotatingSkill skills={site.skills} play={arrived} />
               <span className="caret ml-1 inline-block h-[1.1em] w-[0.55em] translate-y-[0.2em] bg-blue" />
             </p>
-            <RewriteHeadline className="mt-6 font-display text-6xl leading-display tracking-display sm:text-7xl xl:text-8xl" />
+            <RewriteHeadline play={arrived} className="mt-6 font-display text-6xl leading-display tracking-display sm:text-7xl xl:text-8xl" />
             <p className="mt-6 max-w-lg text-sm leading-relaxed text-dim sm:text-base">{site.subline}</p>
             <div className="mt-9 flex flex-wrap items-center gap-3 text-sm">
               <button
@@ -79,7 +94,7 @@ export function Landing() {
               </button>
             </div>
             <p className="mt-6 text-xs text-dim">
-              <Link href="/stack" className="hover:text-snow">
+              <Link href="/stack" onClick={toStack} data-stack-door className="hover:text-snow">
                 from circuit to agent: how I learnt computing <span className="text-blue">→</span>
               </Link>
             </p>

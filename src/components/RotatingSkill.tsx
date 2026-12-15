@@ -12,14 +12,17 @@ export function RotatingSkill({
   skills,
   startDelay = 6000,
   hold = 1800,
+  play = true,
 }: {
   skills: string[];
   startDelay?: number;
   hold?: number;
+  play?: boolean;
 }) {
   const [text, setText] = useState(skills[0]);
 
   useEffect(() => {
+    if (!play) return;
     let cancelled = false;
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -51,7 +54,7 @@ export function RotatingSkill({
     return () => {
       cancelled = true;
     };
-  }, [skills, startDelay, hold]);
+  }, [skills, startDelay, hold, play]);
 
   return (
     <>

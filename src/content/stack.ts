@@ -1,15 +1,18 @@
 // Copy for /stack: each layer is drawn inside the part of the next one it builds.
+// After the last one, the tour zooms out onto the homepage.
 // The order must match the figures in lib/stack-figures.ts.
+
+export const stackTitle = "From circuit to agent";
 
 export type StackLayer = {
   id: string;
-  era?: string;
+  era: string;
   title: string;
   /** Rail label, when it differs from the title. */
   label?: string;
   what: string;
   ideas: string[];
-  met?: string;
+  met: string;
   where: string;
 };
 
@@ -87,14 +90,6 @@ export const stackLayers: StackLayer[] = [
     met: "Masters’ Union",
     where: "PGP Applied AI · used in Island, BigBasket RAG",
   },
-  {
-    id: "nitin",
-    title: "Nitin Chauhan",
-    label: "your problem",
-    what: "The whole stack, from transistor to agent, pointed at your problem.",
-    ideas: [],
-    where: "open to AI engineering roles & freelance work",
-  },
 ];
 
 /** Side rail: which layers belong to which degree (inclusive indexes). */
@@ -102,5 +97,4 @@ export const stackGroups = [
   { name: "B.Sc. Electronics", years: "2021–24", from: 0, to: 2 },
   { name: "M.Sc. Informatics", years: "2024–26", from: 3, to: 5 },
   { name: "Masters’ Union", years: "2026–27", from: 6, to: 7 },
-  { name: "now", years: "", from: 8, to: 8 },
 ];

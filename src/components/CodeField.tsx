@@ -7,16 +7,22 @@ import { useEffect, useRef } from "react";
  * Characters near the cursor brighten and turn blue.
  * When `highlight` is set (e.g. "91.8%"), the field draws that text in
  * large blue characters on the left half, fading in and out.
+ * `paused` stops drawing while the homepage waits behind the /stack zoom.
  * Static single frame when the visitor prefers reduced motion.
  */
 const RAMP = " .·:-=+*<>/{}#";
 const CELL = 15; // px per character cell
 const FPS = 30;
 
-export function CodeField({ highlight = null }: { highlight?: string | null }) {
+export function CodeField({ highlight = null, paused = false }: { highlight?: string | null; paused?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const highlightRef = useRef<string | null>(highlight);
   const onHighlightRef = useRef<() => void>(() => {});
+  const pausedRef = useRef(paused);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
 
   useEffect(() => {
     highlightRef.current = highlight;
@@ -143,7 +149,7 @@ export function CodeField({ highlight = null }: { highlight?: string | null }) {
 
     function loop(t: number) {
       raf = requestAnimationFrame(loop);
-      if (t - last < 1000 / FPS) return;
+      if (pausedRef.current || t - last < 1000 / FPS) return;
       last = t;
       draw(t);
     }

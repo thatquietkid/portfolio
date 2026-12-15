@@ -5,11 +5,14 @@ import { drawFigure, type Box } from "./stack-figures";
  * which layer fills the screen. One camera, two ways to draw it:
  *   canvas  HTML-in-Canvas, where the browser has it
  *   css     the same rectangles applied to the cards as CSS transforms
+ * One step past the last card is the homepage: the component draws that one,
+ * from the 0..1 progress passed to onExit.
  */
 type Window = { x: number; y: number; w: number }; // fractions of the card
 type DrawElement = (el: Element, x: number, y: number, w: number, h: number) => void;
 type PaintCanvas = HTMLCanvasElement & { onpaint: (() => void) | null; requestPaint: () => void };
 
+const SPEED = 7.7; // how fast the view catches up with its target, per second
 const ROUND = 5; // machine learning sits in a round neuron of the deep-learning layer
 
 /** Centre of each layer's window, as fractions of its figure box. */
@@ -22,7 +25,6 @@ const CENTRES: [number, number][] = [
   [0.2, 0.22],
   [0.5, 0.5],
   [0.5, 0.5],
-  [0.5, 0.42],
 ];
 const CENTRES_TALL: Record<number, [number, number]> = { 4: [0.86, 0.55] };
 
@@ -85,14 +87,22 @@ export function layoutCard(el: HTMLElement, i: number, W: number, H: number): Wi
 
 export type StackEngine = { go: (layer: number) => void; destroy: () => void };
 
-export function createStackEngine(
-  stage: HTMLElement,
-  onLayer: (i: number) => void,
-  onSettled: (settled: boolean) => void,
-): StackEngine {
+type Options = {
+  stage: HTMLElement;
+  /** Wheel input is read from here, so it also works over the homepage. */
+  root: HTMLElement;
+  /** Whether a gesture that started on `target` may zoom (dialogs and scrolling panels say no). */
+  mayZoom: (target: Element, towardsHome: boolean) => boolean;
+  onLayer: (i: number) => void;
+  onSettled: (settled: boolean) => void;
+  onExit: (progress: number) => void;
+};
+
+export function createStackEngine({ stage, root, mayZoom, onLayer, onSettled, onExit }: Options): StackEngine {
   const cards = Array.from(stage.querySelectorAll<HTMLElement>(".stack-card"));
   const N = cards.length;
   const LAST = N - 1;
+  const HOME = N;
   const canvas = stage instanceof HTMLCanvasElement ? (stage as PaintCanvas) : null;
   const ctx = canvas?.getContext("2d") ?? null;
   const drawElement = canvas ? drawElementFn() : null;
@@ -107,14 +117,16 @@ export function createStackEngine(
   let base = 0; // the last layer it rested on
   let lastInput = 0;
   let raf = 0;
+  let lastFrame = 0;
   let shown = 0;
   let settled = true;
+  let exit = 0;
   let drag: { y: number; from: number } | null = null;
 
   /** Zoom between layer k and k+1 about the one point they share. */
   function camera(): Window {
     const k = Math.min(N - 2, Math.max(0, Math.floor(z)));
-    const t = z - k;
+    const t = Math.min(1, z - k);
     const a = R[k];
     const b = R[k + 1];
     const w = a.w ** (1 - t) * b.w ** t;
@@ -172,6 +184,12 @@ export function createStackEngine(
 
   const paint = () => (canvas ? canvas.requestPaint() : render());
 
+  function draw() {
+    const now = Math.max(0, z - LAST);
+    if (now === 0 || exit === 0) paint(); // past the last card, only the homepage moves
+    if (now !== exit) onExit((exit = now));
+  }
+
   function report() {
     const now = Math.round(z);
     if (now !== shown) onLayer((shown = now));
@@ -191,21 +209,28 @@ export function createStackEngine(
   function tick(now: number) {
     raf = 0;
     if (!drag && now - lastInput > 180 && !Number.isInteger(target)) land();
+    // time-based, so it feels the same at 60Hz, 120Hz or on a slow phone
+    const dt = Math.min(0.1, (now - lastFrame) / 1000);
+    lastFrame = now;
     const d = target - z;
-    z = Math.abs(d) < 0.0006 ? target : z + d * 0.12;
-    paint();
+    z = Math.abs(d) < 0.0006 ? target : z + d * (1 - Math.exp(-SPEED * dt));
+    draw();
     report();
     if (z !== target || !Number.isInteger(target)) raf = requestAnimationFrame(tick);
   }
 
   function move(to: number) {
-    target = Math.min(LAST, Math.max(0, to));
+    target = Math.min(HOME, Math.max(0, to));
     if (Number.isInteger(target)) base = target;
     lastInput = performance.now();
-    if (!raf) raf = requestAnimationFrame(tick);
+    if (!raf) {
+      lastFrame = performance.now() - 16;
+      raf = requestAnimationFrame(tick);
+    }
   }
 
   function onWheel(e: WheelEvent) {
+    if (e.ctrlKey || !e.deltaY || !mayZoom(e.target as Element, e.deltaY > 0)) return;
     e.preventDefault();
     const dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
     move(target + Math.max(-0.6, Math.min(0.6, dy * 0.0016)));
@@ -224,14 +249,16 @@ export function createStackEngine(
     move(target);
   }
   function onKey(e: KeyboardEvent) {
-    const el = e.target as HTMLElement;
-    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector("[role=dialog]")) return;
+    const el = e.target instanceof Element ? e.target : document.body;
+    if (e.ctrlKey || e.metaKey || e.altKey || el.closest("input, textarea")) return;
     if (e.key === " " && el.closest("button, a")) return;
+    const back = ["ArrowUp", "ArrowLeft", "PageUp", "Home"].includes(e.key);
+    if (!mayZoom(el, !back)) return;
     const here = Math.round(target);
     if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key)) move(here + 1);
     else if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) move(here - 1);
     else if (e.key === "Home") move(0);
-    else if (e.key === "End") move(LAST);
+    else if (e.key === "End") move(HOME);
     else return;
     e.preventDefault();
   }
@@ -258,7 +285,7 @@ export function createStackEngine(
   }
 
   if (canvas) canvas.onpaint = render;
-  stage.addEventListener("wheel", onWheel, { passive: false });
+  root.addEventListener("wheel", onWheel, { passive: false });
   stage.addEventListener("pointerdown", onDown);
   stage.addEventListener("pointermove", onMove);
   stage.addEventListener("pointerup", onUp);
@@ -274,7 +301,7 @@ export function createStackEngine(
       cancelAnimationFrame(raf);
       observer.disconnect();
       if (canvas) canvas.onpaint = null;
-      stage.removeEventListener("wheel", onWheel);
+      root.removeEventListener("wheel", onWheel);
       stage.removeEventListener("pointerdown", onDown);
       stage.removeEventListener("pointermove", onMove);
       stage.removeEventListener("pointerup", onUp);

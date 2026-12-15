@@ -189,15 +189,6 @@ const FIGURES: Figure[] = [
     o += rc(S.x - 1.5 * u, S.y - 1.5 * u, S.w + 3 * u, S.h + 3 * u, u, 'thick') + tx(S.x - 1.5 * u, S.y - 2.4 * u, 'LLM', 'start', 'b');
     return o;
   },
-  /* 8 · a terminal window: the whole stack, behind one prompt */
-  (S, B, u) => {
-    const w = Math.max(S.w + 6 * u, 27 * FS * .62), x = S.x + S.w / 2 - w / 2, y = S.y - 7 * u, bar = 4.5 * u, h = S.h + 17 * u;
-    let o = rc(x, y, w, h, 0, 'thick') + ln(x, y + bar, x + w, y + bar);
-    for (let i = 0; i < 3; i++) o += dot(x + (2 + i * 2) * u, y + bar / 2, .55 * u);
-    if (w > 34 * FS * .62) o += `<text x="${x + 8.5 * u}" y="${y + bar / 2}" dominant-baseline="central" class="d">nitin@portfolio: ~</text>`;
-    o += `<text x="${x + 3 * u}" y="${S.y + S.h + 5 * u}" dominant-baseline="central"><tspan class="b">&gt;</tspan> what are we solving?</text>`;
-    return o;
-  },
 ];
 
 export function drawFigure(i: number, S: Box | null, B: Box, u: number, fontSize: number): string {

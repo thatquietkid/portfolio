@@ -3,19 +3,23 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type Ref } from "react";
 import { site } from "@/content/site";
-import { stackGroups, stackLayers, type StackLayer } from "@/content/stack";
+import { stackGroups, stackLayers, stackTitle, type StackLayer } from "@/content/stack";
 import { createStackEngine, layoutCard, supportsHtmlInCanvas, type StackEngine } from "@/lib/stack-engine";
-import { IntakeTerminal } from "./IntakeTerminal";
+import { Landing } from "./Landing";
 import { ResumeViewer } from "./ResumeViewer";
 
 /**
- * /stack: a powers-of-ten zoom through computing, ending on Nitin.
+ * /stack: a powers-of-ten zoom through computing that ends on the homepage.
  * "canvas" and "css" are the same zoom drawn two ways (see lib/stack-engine.ts);
  * "list" is for visitors who prefer reduced motion.
+ *
+ * The last step is the real homepage, waiting behind the tour. The whole tour
+ * shrinks into the homepage's own "from circuit to agent" link.
  */
 type Mode = "canvas" | "css" | "list";
 
-const LAST = stackLayers.length - 1;
+const HOME = stackLayers.length; // one step past the last card
+const DOOR = 0.08; // size of the tour, relative to the screen, as it reaches the link
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
 function subscribeMode(onChange: () => void) {
@@ -28,24 +32,42 @@ function currentMode(): Mode {
   return supportsHtmlInCanvas() ? "canvas" : "css";
 }
 
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/** Draws the last step: progress 0 = tour fills the screen, 1 = homepage does. */
+function drawExit(progress: number, tour: HTMLElement, home: HTMLElement, pivot: { x: number; y: number }) {
+  const s = DOOR ** progress;
+  const origin = `${pivot.x}px ${pivot.y}px`;
+  const moving = progress > 0 && progress < 1;
+
+  tour.style.visibility = progress === 1 ? "hidden" : "visible";
+  tour.style.transformOrigin = origin;
+  tour.style.transform = moving ? `scale(${s})` : "none";
+  tour.style.outline = moving ? `${1 / s}px solid var(--color-blue)` : "none";
+  tour.style.opacity = String(clamp01((1 - progress) / 0.25));
+
+  // `transform: none` at rest, so the homepage's fixed background and pop-ups behave normally
+  home.style.visibility = progress === 0 ? "hidden" : "visible";
+  home.style.transformOrigin = origin;
+  home.style.transform = moving ? `scale(${s / DOOR})` : "none";
+  home.style.opacity = moving ? String(clamp01((1 - s) * 1.6)) : "1";
+}
+
 function Card({ layer, i }: { layer: StackLayer; i: number }) {
   return (
     <section className="stack-card" aria-labelledby={`stack-${layer.id}`} {...({ drawable: "" } as object)}>
       <svg className="stack-fig" aria-hidden />
       <div className="stack-text">
-        {layer.era && <p className="stack-era">{layer.era}</p>}
+        <p className="stack-era">{layer.era}</p>
         <h2 id={`stack-${layer.id}`}>{layer.title}</h2>
         <p className="stack-what">{layer.what}</p>
-        {i === LAST && <div className="stack-cta-space" />}
-        {layer.ideas.length > 0 && (
-          <ul className="stack-ideas">
-            {layer.ideas.map((idea) => (
-              <li key={idea}>{idea}</li>
-            ))}
-          </ul>
-        )}
+        <ul className="stack-ideas">
+          {layer.ideas.map((idea) => (
+            <li key={idea}>{idea}</li>
+          ))}
+        </ul>
         <p className="stack-met">
-          {layer.met && <b>{layer.met}</b>}
+          <b>{layer.met}</b>
           <span>{layer.where}</span>
         </p>
       </div>
@@ -63,16 +85,23 @@ export function StackZoom() {
   const [layer, setLayer] = useState(0);
   const [settled, setSettled] = useState(true);
   const [touched, setTouched] = useState(false);
-  const [intakeOpen, setIntakeOpen] = useState(false);
+  const [homeVisible, setHomeVisible] = useState(false);
+  const [arrived, setArrived] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const tourRef = useRef<HTMLDivElement>(null);
+  const homeRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLElement>(null);
-  const ctaRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLElement>(null);
   const engineRef = useRef<StackEngine | null>(null);
 
+  const list = mode === "list";
+  const atHome = !list && layer === HOME && settled;
+
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage) return;
+    const root = rootRef.current;
+    if (!stage || !root) return;
 
     if (mode === "list") {
       const cards = Array.from(stage.querySelectorAll<HTMLElement>(".stack-card"));
@@ -86,34 +115,68 @@ export function StackZoom() {
       return () => observer.disconnect();
     }
 
-    const engine = createStackEngine(
+    let progress = 0;
+    let pivot: { x: number; y: number } | null = null;
+
+    /** The one point that stays still while the tour shrinks onto the link. */
+    function findPivot(home: HTMLElement) {
+      home.style.transform = "none";
+      const door = home.querySelector("[data-stack-door]")?.getBoundingClientRect();
+      const W = home.clientWidth;
+      const H = home.clientHeight;
+      const x = door ? door.left + door.width / 2 : W / 2;
+      const y = door ? door.top + door.height / 2 : H / 2;
+      return { x: (x - (DOOR * W) / 2) / (1 - DOOR), y: (y - (DOOR * H) / 2) / (1 - DOOR) };
+    }
+
+    function onExit(p: number) {
+      const tour = tourRef.current;
+      const home = homeRef.current;
+      if (!tour || !home) return;
+      if (!pivot || progress === 0 || progress === 1) pivot = findPivot(home);
+      progress = p;
+      drawExit(p, tour, home, pivot);
+      setHomeVisible(p > 0);
+      if (p > 0.85) setArrived(true);
+    }
+
+    function mayZoom(target: Element, towardsHome: boolean) {
+      if (document.querySelector("[role=dialog]")) return false;
+      if (progress < 1) return true;
+      // on the homepage, only scrolling up from the very top goes back into the tour
+      if (towardsHome) return false;
+      for (let el: Element | null = target; el && el !== root; el = el.parentElement) {
+        if (el.scrollTop > 0) return false;
+        if (el !== homeRef.current && el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY === "auto") return false;
+      }
+      return true;
+    }
+
+    const engine = createStackEngine({
       stage,
-      (i) => {
+      root,
+      mayZoom,
+      onLayer: (i) => {
         setLayer(i);
         setTouched(true);
       },
-      setSettled,
-    );
-    engineRef.current = engine;
-
-    // keep the real buttons over the space the last card leaves for them
-    const space = stage.querySelector<HTMLElement>(".stack-cta-space")!;
-    const text = space.parentElement!;
-    const observer = new ResizeObserver(() => {
-      const cta = ctaRef.current;
-      if (!cta) return;
-      cta.style.left = `${text.offsetLeft}px`;
-      cta.style.top = `${text.offsetTop + space.offsetTop}px`;
-      cta.style.width = `${text.offsetWidth}px`;
+      onSettled: setSettled,
+      onExit,
     });
-    observer.observe(stage);
-    observer.observe(text);
+    engineRef.current = engine;
     return () => {
-      observer.disconnect();
       engine.destroy();
       engineRef.current = null;
     };
   }, [mode]);
+
+  // address and tab title follow the page you are looking at, so reload and share do the right thing
+  useEffect(() => {
+    if (list || !touched) return;
+    const path = atHome ? "/" : "/stack";
+    if (window.location.pathname !== path) window.history.replaceState(null, "", path);
+    document.title = atHome ? `${site.name} | ${site.role}` : `${stackTitle} | ${site.name}`;
+  }, [atHome, list, touched]);
 
   // on phones the rail scrolls sideways: keep the current layer in view
   useEffect(() => {
@@ -124,55 +187,59 @@ export function StackZoom() {
     }
   }, [layer]);
 
-  const list = mode === "list";
-  const showCta = !list && layer === LAST && settled;
+  const zoomHome = (e: React.MouseEvent) => {
+    if (!engineRef.current || e.metaKey || e.ctrlKey) return; // list mode, or "open in new tab"
+    e.preventDefault();
+    engineRef.current.go(HOME);
+  };
+
   const cards = stackLayers.map((l, i) => <Card key={l.id} layer={l} i={i} />);
 
-  const actions = (
-    <div className="flex flex-wrap items-center gap-3 text-sm">
-      <button
-        onClick={() => setIntakeOpen(true)}
-        className="bg-blue px-5 py-3 font-semibold text-void transition-colors hover:bg-snow"
-      >
-        tell me your problem →
-      </button>
-      <button
-        onClick={() => setResumeOpen(true)}
-        className="border border-edge bg-void px-5 py-3 transition-colors hover:border-snow"
-      >
-        read résumé
-      </button>
-    </div>
+  const header = (
+    <header className="flex items-center justify-between gap-4 px-6 py-5 text-xs sm:px-10">
+      <Link href="/" onClick={zoomHome} className="whitespace-nowrap font-semibold tracking-tight hover:text-blue">
+        {site.shortName}
+        <span className="text-blue">.</span>chauhan
+      </Link>
+      <h1 className="hidden text-dim sm:block">
+        <span className="text-blue">&gt;</span> from circuit to agent
+      </h1>
+      <nav aria-label="Site" className="flex items-center gap-5 text-dim">
+        <Link href="/" onClick={zoomHome} className="hover:text-snow">
+          home
+        </Link>
+        <button onClick={() => setResumeOpen(true)} className="text-snow hover:text-blue">
+          résumé
+        </button>
+      </nav>
+    </header>
   );
 
-  return (
-    <div className={`flex flex-col ${list ? "min-h-dvh" : "h-dvh overflow-hidden"}`}>
-      <header className="flex items-center justify-between gap-4 px-6 py-5 text-xs sm:px-10">
-        <Link href="/" className="whitespace-nowrap font-semibold tracking-tight hover:text-blue">
-          {site.shortName}
-          <span className="text-blue">.</span>chauhan
-        </Link>
-        <h1 className="hidden text-dim sm:block">
-          <span className="text-blue">&gt;</span> from circuit to agent
-        </h1>
-        <nav aria-label="Site" className="flex items-center gap-5 text-dim">
-          <Link href="/" className="hover:text-snow">
-            ← home
-          </Link>
-          <button onClick={() => setResumeOpen(true)} className="text-snow hover:text-blue">
-            résumé
-          </button>
-        </nav>
-      </header>
+  const resume = <ResumeViewer open={resumeOpen} onClose={() => setResumeOpen(false)} />;
 
-      {list ? (
-        <main>
-          <div ref={stageRef as Ref<HTMLDivElement>} className="stack-list">
-            {cards}
-            {actions}
-          </div>
+  if (list) {
+    return (
+      <div ref={rootRef}>
+        {header}
+        <main ref={stageRef} className="stack-list">
+          {cards}
+          <Link href="/" className="w-fit bg-blue px-5 py-3 text-sm font-semibold text-void hover:bg-snow">
+            continue to the homepage →
+          </Link>
         </main>
-      ) : (
+        {resume}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={rootRef} className="relative h-dvh overflow-hidden">
+      <div ref={homeRef} inert={!atHome} className="invisible absolute inset-0 overflow-y-auto overflow-x-hidden">
+        {touched && <Landing visible={homeVisible} arrived={arrived} onStack={() => engineRef.current?.go(0)} />}
+      </div>
+
+      <div ref={tourRef} inert={atHome} className="absolute inset-0 z-20 flex flex-col bg-void">
+        {header}
         <main className="flex min-h-0 flex-1 flex-col border-t border-edge md:flex-row">
           <div className="relative min-h-0 min-w-0 flex-1">
             {mode === "canvas" ? (
@@ -189,15 +256,8 @@ export function StackZoom() {
                 {cards}
               </div>
             )}
-            <div
-              ref={ctaRef}
-              inert={!showCta}
-              className={`absolute z-20 transition-opacity duration-300 ${showCta ? "" : "pointer-events-none opacity-0"}`}
-            >
-              {actions}
-            </div>
             <p
-              className={`pointer-events-none absolute left-[6%] z-20 whitespace-nowrap max-md:top-[43%] md:bottom-6 border border-edge bg-void/85 px-4 py-2 text-xs text-dim transition-opacity duration-500 ${touched ? "opacity-0" : ""}`}
+              className={`pointer-events-none absolute left-[6%] z-20 whitespace-nowrap border border-edge bg-void/85 px-4 py-2 text-xs text-dim transition-opacity duration-500 max-md:top-[43%] md:bottom-6 ${touched ? "opacity-0" : ""}`}
             >
               <span className="md:hidden">swipe up to zoom out</span>
               <span className="max-md:hidden">
@@ -237,12 +297,18 @@ export function StackZoom() {
                 </ul>
               </div>
             ))}
+            <div className="flex shrink-0 items-end px-4 py-2 md:p-0">
+              <button
+                onClick={() => engineRef.current?.go(HOME)}
+                className="whitespace-nowrap py-2 text-snow hover:text-blue md:py-0"
+              >
+                homepage <span className="text-blue">→</span>
+              </button>
+            </div>
           </nav>
         </main>
-      )}
-
-      <IntakeTerminal open={intakeOpen} onClose={() => setIntakeOpen(false)} />
-      <ResumeViewer open={resumeOpen} onClose={() => setResumeOpen(false)} />
+      </div>
+      {resume}
     </div>
   );
 }

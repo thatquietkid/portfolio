@@ -19,7 +19,7 @@ A one-screen portfolio for an AI engineer who listens first, breaks problems dow
 | **Case-study terminals** | Click a row to print *listened → broke it down → built → proved*, then ask questions about the project. |
 | **Receipts** | Every claim links to its evidence: the repo, the eval scorecard or the résumé. |
 | **In-page résumé** | *read résumé* opens the PDF in a terminal-styled viewer, with open-in-new-tab and download. Phones get a button instead of an embedded PDF. |
-| **From circuit to agent** ([`/stack`](https://nitin-chauhan.vercel.app/stack)) | A powers-of-ten zoom through computing: four transistors become a NAND gate, the gate sits in an ALU, and so on up to an AI agent. Uses HTML-in-Canvas where available and the same zoom in CSS everywhere else; reduced motion gets a plain list. |
+| **From circuit to agent** ([`/stack`](https://nitin-chauhan.vercel.app/stack)) | A powers-of-ten zoom through computing: four transistors become a NAND gate, the gate sits in an ALU, and so on up to an AI agent. The last zoom-out lands on the live homepage, shrinking the whole tour into its own link there. Uses HTML-in-Canvas where available and the same zoom in CSS everywhere else; reduced motion gets a plain list. |
 | **Terminal intake** | *tell me your problem* opens a step-by-step terminal that collects the brief and a meeting time and delivers it to Telegram. |
 
 Everything respects `prefers-reduced-motion`, and the full headline is always available to screen readers and search engines.
