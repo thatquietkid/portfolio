@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { credibility, offer, site, type Offer } from "@/content/site";
 import { CaseTerminal } from "./CaseTerminal";
@@ -44,6 +45,9 @@ export function Landing() {
                 {l.label}
               </a>
             ))}
+            <Link href="/stack" className="hover:text-snow">
+              the stack
+            </Link>
             <button onClick={() => setResumeOpen(true)} className="text-snow hover:text-blue">
               résumé
             </button>
@@ -58,7 +62,7 @@ export function Landing() {
               <RotatingSkill skills={site.skills} />
               <span className="caret ml-1 inline-block h-[1.1em] w-[0.55em] translate-y-[0.2em] bg-blue" />
             </p>
-            <RewriteHeadline className="mt-6 font-display text-6xl leading-[0.95] tracking-tight sm:text-7xl xl:text-8xl" />
+            <RewriteHeadline className="mt-6 font-display text-6xl leading-display tracking-display sm:text-7xl xl:text-8xl" />
             <p className="mt-6 max-w-lg text-sm leading-relaxed text-dim sm:text-base">{site.subline}</p>
             <div className="mt-9 flex flex-wrap items-center gap-3 text-sm">
               <button
@@ -74,8 +78,13 @@ export function Landing() {
                 read résumé
               </button>
             </div>
-            {/* credibility */}
             <p className="mt-6 text-xs text-dim">
+              <Link href="/stack" className="hover:text-snow">
+                from circuit to agent: how I learnt computing <span className="text-blue">→</span>
+              </Link>
+            </p>
+            {/* credibility */}
+            <p className="mt-2 text-xs text-dim">
               <span className="text-blue">{credibility[0].slice(0, 1)}</span>
               {credibility[0].slice(1)}
             </p>

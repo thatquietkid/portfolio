@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./stack/stack.css";
 
 @theme inline {
   --color-void: #050505;
@@ -8,6 +9,9 @@
   --color-blue: #3d7bff;
   --font-mono: var(--font-jetbrains-mono);
   --font-display: var(--font-instrument-serif);
+  /* shared by every serif title: homepage headline and /stack */
+  --leading-display: 0.95;
+  --tracking-display: -0.025em;
 }
 
 body {

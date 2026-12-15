@@ -1,0 +1,181 @@
+/* /stack: one card per layer. Cards are laid out at full stage size and scaled
+   by the zoom, so sizes inside them use container units. Fonts, weights, colours
+   and title spacing come from the same theme tokens as the homepage. */
+.stack-stage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+.stack-card {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  background: var(--color-void);
+  color: var(--color-snow);
+  font-family: var(--font-jetbrains-mono), monospace;
+}
+div.stack-stage > .stack-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+}
+div.stack-stage > .stack-card:not(:first-child) {
+  visibility: hidden;
+}
+.stack-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 4cqmin 4cqmin;
+}
+.stack-text {
+  position: absolute;
+  left: 6cqw;
+  top: 14cqh;
+  width: 40cqw;
+}
+.stack-era {
+  font-size: clamp(12px, 1.8cqmin, 16px);
+  font-weight: 600;
+  color: var(--color-blue);
+}
+.stack-card h2 {
+  margin: 1.4cqmin 0 2.4cqmin;
+  font-family: var(--font-instrument-serif), serif;
+  font-weight: 400;
+  font-size: clamp(36px, 9cqmin, 96px);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.stack-what {
+  max-width: 32rem;
+  margin-bottom: 2.4cqmin;
+  font-size: clamp(14px, 1.9cqmin, 16px);
+  line-height: 1.625;
+  color: var(--color-dim);
+}
+.stack-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 2.6cqmin;
+}
+.stack-ideas li {
+  border: 1px solid var(--color-edge);
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.stack-met {
+  border-left: 1px solid var(--color-blue);
+  padding-left: 12px;
+  font-size: 12px;
+  line-height: 1.625;
+}
+.stack-met b {
+  display: block;
+  font-weight: 600;
+}
+.stack-met span {
+  color: var(--color-dim);
+}
+.stack-fig {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--color-blue);
+}
+.stack-fig :is(path, rect, circle, ellipse) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--sw, 1.5px);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stack-fig .thick {
+  stroke-width: calc(var(--sw, 1.5px) * 1.8);
+}
+.stack-fig .soft {
+  stroke: #2c3f66;
+}
+.stack-fig .dash {
+  stroke-dasharray: 6 6;
+}
+.stack-fig .dot,
+.stack-fig .pt {
+  fill: currentColor;
+  stroke: none;
+}
+.stack-fig .pt2 {
+  fill: var(--color-snow);
+  stroke: none;
+}
+.stack-fig text {
+  fill: var(--color-snow);
+  font-weight: 600;
+}
+.stack-fig .d {
+  fill: var(--color-dim);
+  font-weight: 400;
+}
+.stack-fig .b {
+  fill: var(--color-blue);
+}
+.stack-slot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  outline: 1px solid var(--color-blue); /* outside the box: the previous layer covers the inside */
+  background: #000;
+  text-align: center;
+  font-family: var(--font-instrument-serif), serif;
+  font-size: clamp(15px, 3cqmin, 34px);
+  line-height: 1.05;
+  color: var(--color-dim);
+}
+/* room for the two buttons, which float above the stage so they stay clickable */
+.stack-cta-space {
+  height: 120px;
+}
+@container (aspect-ratio < 1) {
+  .stack-text {
+    top: 7cqh;
+    width: 88cqw;
+  }
+  .stack-ideas {
+    display: none;
+  }
+}
+
+/* reduced motion: the same cards as a plain list */
+.stack-list {
+  display: grid;
+  gap: 20px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 8px 24px 32px;
+}
+.stack-list .stack-card {
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--color-edge);
+}
+.stack-list .stack-cta-space {
+  display: none;
+}
+@media (max-width: 760px) {
+  .stack-list .stack-card {
+    aspect-ratio: 9 / 15;
+  }
+}
