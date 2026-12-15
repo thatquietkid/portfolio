@@ -1,0 +1,61 @@
+{
+  "pdf": "7d5043262d2d75b59e909ca89666e6b577707aa274df5908589a8fb3feecb76f",
+  "pages": [
+    {
+      "src": "/resume-7d504326-1.webp",
+      "width": 1700,
+      "height": 2200,
+      "links": [
+        {
+          "href": "mailto:nitinch131@gmail.com",
+          "x": 0.2192,
+          "y": 0.0898,
+          "w": 0.1526,
+          "h": 0.0133
+        },
+        {
+          "href": "https://linkedin.com/in/nitin-chauhan910",
+          "x": 0.3902,
+          "y": 0.0898,
+          "w": 0.2261,
+          "h": 0.0133
+        },
+        {
+          "href": "https://github.com/thatquietkid",
+          "x": 0.6347,
+          "y": 0.0898,
+          "w": 0.1601,
+          "h": 0.0133
+        },
+        {
+          "href": "https://github.com/thatquietkid/Car-Self-Inspection-AI",
+          "x": 0.6671,
+          "y": 0.4635,
+          "w": 0.0329,
+          "h": 0.0132
+        },
+        {
+          "href": "https://github.com/thatquietkid/bunny",
+          "x": 0.5529,
+          "y": 0.6106,
+          "w": 0.0329,
+          "h": 0.0132
+        },
+        {
+          "href": "https://bigbasket-rag-app.streamlit.app/",
+          "x": 0.8639,
+          "y": 0.6963,
+          "w": 0.0731,
+          "h": 0.0146
+        },
+        {
+          "href": "https://github.com/thatquietkid/bigbasket-rag-app",
+          "x": 0.4772,
+          "y": 0.7125,
+          "w": 0.0329,
+          "h": 0.0132
+        }
+      ]
+    }
+  ]
+}

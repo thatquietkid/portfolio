@@ -1,15 +1,26 @@
 "use client";
 
 import { useEffect } from "react";
+import resume from "@/content/resume.json";
 import { site } from "@/content/site";
 import { TerminalWindow } from "./TerminalWindow";
 
 /**
- * Reads the résumé PDF right on the page, in a terminal-styled pop-up.
- * Phones often can't render PDFs inside a page, so small screens get
- * open / download buttons instead of the embedded viewer.
+ * Shows the résumé right on the page, in a terminal-styled pop-up.
+ * The pages are images made by scripts/make-resume.mjs and fetched before
+ * anyone clicks: starting the browser's PDF viewer took about a second.
+ * Phones are too narrow to read a full page, so they get open / download buttons.
  */
 export function ResumeViewer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  // fetch the pages once the site itself has finished loading
+  useEffect(() => {
+    if (!window.matchMedia("(min-width: 40rem)").matches) return;
+    const preload = () => resume.pages.forEach(({ src }) => (new Image().src = src));
+    if (document.readyState === "complete") return preload();
+    window.addEventListener("load", preload, { once: true });
+    return () => window.removeEventListener("load", preload);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -47,12 +58,32 @@ export function ResumeViewer({ open, onClose }: { open: boolean; onClose: () => 
             </div>
           </div>
 
-          {/* embedded viewer: tablets and up */}
-          <iframe
-            src={`${site.resumeUrl}#view=FitH&toolbar=0&navpanes=0`}
-            title={`${site.name} résumé`}
-            className="hidden min-h-0 w-full flex-1 border border-edge bg-white sm:block"
-          />
+          {/* page images: tablets and up */}
+          <div tabIndex={0} role="region" aria-label="résumé pages" className="hidden min-h-0 flex-1 overflow-y-auto border border-edge bg-white sm:block">
+            {resume.pages.map((page, i) => (
+              <div key={page.src} className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}
+                <img
+                  src={page.src}
+                  width={page.width}
+                  height={page.height}
+                  alt={`Résumé page ${i + 1} of ${resume.pages.length}. Open it in a new tab for selectable text.`}
+                  className="block h-auto w-full"
+                />
+                {page.links.map((l) => (
+                  <a
+                    key={`${l.x} ${l.y}`}
+                    href={l.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={l.href.replace(/^(https:\/\/|mailto:)/, "")}
+                    className="absolute hover:bg-blue/15"
+                    style={{ left: `${l.x * 100}%`, top: `${l.y * 100}%`, width: `${l.w * 100}%`, height: `${l.h * 100}%` }}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
 
           {/* phones */}
           <div className="flex flex-1 flex-col items-start justify-center gap-4 sm:hidden">
