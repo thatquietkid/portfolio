@@ -85,9 +85,7 @@ export function Landing({ visible = true, arrived = true, onStack }: LandingProp
 
           <section
             aria-labelledby="offer"
-            className={`-mx-4 p-4 transition-colors duration-500 sm:-mx-6 sm:p-6 lg:h-[30rem] ${
-              "bg-void/70 backdrop-blur-[2px]"
-            }`}
+            className={`-mx-4 bg-void/70 p-4 backdrop-blur-[2px] sm:-mx-6 sm:p-6 ${active ? "lg:h-[30rem]" : ""}`}
           >
             {active ? (
               <CaseTerminal
