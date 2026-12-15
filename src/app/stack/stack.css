@@ -158,6 +158,23 @@ div.stack-stage > .stack-card:not(:first-child) {
   }
 }
 
+/* a phone held sideways: keep the essentials */
+@container (max-height: 320px) {
+  .stack-ideas {
+    display: none;
+  }
+}
+
+/* the "next" arrow in the step bar */
+.stack-nudge {
+  animation: stack-nudge 1.6s ease-in-out infinite;
+}
+@keyframes stack-nudge {
+  50% {
+    transform: translateY(0.2em);
+  }
+}
+
 /* reduced motion: the same cards as a plain list */
 .stack-list {
   display: grid;

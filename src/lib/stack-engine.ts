@@ -85,7 +85,7 @@ export function layoutCard(el: HTMLElement, i: number, W: number, H: number): Wi
   return win;
 }
 
-export type StackEngine = { go: (layer: number) => void; destroy: () => void };
+export type StackEngine = { go: (layer: number) => void; step: (by: number) => void; destroy: () => void };
 
 type Options = {
   stage: HTMLElement;
@@ -150,7 +150,8 @@ export function createStackEngine({ stage, root, mayZoom, onLayer, onSettled, on
     }
     for (let i = LAST; i >= 0; i--) {
       const s = R[i].w / cam.w;
-      const visible = s < 6 && s * cw > 3; // larger ones are covered, smaller ones are specks
+      const covered = i > 0 && R[i - 1].w / cam.w > 0.9999; // the layer inside it fills the screen
+      const visible = !covered && s < 6 && s * cw > 3; // smaller ones are specks
       const x = ((R[i].x - cam.x) / cam.w) * cw;
       const y = ((R[i].y - cam.y) / cam.w) * ch;
       const round = i === ROUND && s < 0.999;
@@ -264,8 +265,10 @@ export function createStackEngine({ stage, root, mayZoom, onLayer, onSettled, on
   }
 
   function resize() {
-    W = stage.clientWidth;
-    H = stage.clientHeight;
+    // exact size: whole pixels would let the next layer's frame peek out at the edges
+    const box = getComputedStyle(stage);
+    W = parseFloat(box.width);
+    H = parseFloat(box.height);
     if (!W || !H) return;
     if (canvas) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -297,6 +300,7 @@ export function createStackEngine({ stage, root, mayZoom, onLayer, onSettled, on
 
   return {
     go: move,
+    step: (by) => move(Math.round(target) + by),
     destroy() {
       cancelAnimationFrame(raf);
       observer.disconnect();

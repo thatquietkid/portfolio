@@ -83,6 +83,50 @@ function Card({ layer, i }: { layer: StackLayer; i: number }) {
   );
 }
 
+const nameOf = (i: number) => stackLayers[i].label ?? stackLayers[i].title.toLowerCase();
+
+/** Back, where you are, and what comes next. Part of the tour, so it leaves with it. */
+function StepBar({ layer, hint, onStep }: { layer: number; hint: boolean; onStep: (by: 1 | -1) => void }) {
+  const last = layer === HOME - 1;
+  return (
+    <nav
+      aria-label="Zoom through the layers"
+      className="relative grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 border-t border-edge px-6 text-xs sm:px-10"
+    >
+      <span
+        aria-hidden
+        className="absolute -top-px left-0 z-10 h-0.5 bg-blue transition-[width] duration-500"
+        style={{ width: `${((layer + 1) / HOME) * 100}%` }}
+      />
+      {layer > 0 ? (
+        <button onClick={() => onStep(-1)} className="justify-self-start py-3 text-left text-dim hover:text-snow">
+          <span className="text-blue">↑</span> <span className="sr-only">zoom in to </span>
+          {nameOf(layer - 1)}
+        </button>
+      ) : (
+        <span />
+      )}
+      <p className="whitespace-nowrap text-dim">
+        {hint ? (
+          <>
+            <span className="md:hidden">swipe up</span>
+            <span className="max-md:hidden">scroll to zoom out</span>
+          </>
+        ) : (
+          <>
+            <span className="sr-only">layer </span>
+            {layer + 1} / {HOME}
+          </>
+        )}
+      </p>
+      <button onClick={() => onStep(1)} className="justify-self-end py-3 text-right font-semibold hover:text-blue">
+        <span className="sr-only">zoom out to </span>
+        {last ? "homepage" : nameOf(layer + 1)} <span className="stack-nudge inline-block text-blue">↓</span>
+      </button>
+    </nav>
+  );
+}
+
 export function StackZoom() {
   const mode = useSyncExternalStore<Mode>(subscribeMode, currentMode, () => "css");
   const [layer, setLayer] = useState(0);
@@ -152,7 +196,12 @@ export function StackZoom() {
       if (towardsHome) return false;
       for (let el: Element | null = target; el && el !== root; el = el.parentElement) {
         if (el.scrollTop > 0) return false;
-        if (el !== homeRef.current && el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY === "auto") return false;
+        if (
+          el !== homeRef.current &&
+          el.scrollHeight > el.clientHeight + 1 &&
+          getComputedStyle(el).overflowY === "auto"
+        )
+          return false;
       }
       return true;
     }
@@ -234,29 +283,24 @@ export function StackZoom() {
       <div ref={tourRef} inert={atHome} className="absolute inset-0 z-20 flex flex-col bg-void">
         {header}
         <main className="flex min-h-0 flex-1 flex-col border-t border-edge md:flex-row">
-          <div className="relative min-h-0 min-w-0 flex-1">
-            {mode === "canvas" ? (
-              <canvas
-                key="canvas"
-                ref={stageRef as Ref<HTMLCanvasElement>}
-                className="stack-stage"
-                {...({ content: "drawable", layoutsubtree: "" } as object)}
-              >
-                {cards}
-              </canvas>
-            ) : (
-              <div key="css" ref={stageRef as Ref<HTMLDivElement>} className="stack-stage">
-                {cards}
-              </div>
-            )}
-            <p
-              className={`pointer-events-none absolute left-6 z-20 sm:left-10 whitespace-nowrap border border-edge bg-void/85 px-4 py-2 text-xs text-dim transition-opacity duration-500 max-md:top-[43%] md:bottom-6 ${touched ? "opacity-0" : ""}`}
-            >
-              <span className="md:hidden">swipe up to zoom out</span>
-              <span className="max-md:hidden">
-                scroll or press <span className="text-blue">↓</span> to zoom out
-              </span>
-            </p>
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <div className="relative min-h-0 flex-1">
+              {mode === "canvas" ? (
+                <canvas
+                  key="canvas"
+                  ref={stageRef as Ref<HTMLCanvasElement>}
+                  className="stack-stage"
+                  {...({ content: "drawable", layoutsubtree: "" } as object)}
+                >
+                  {cards}
+                </canvas>
+              ) : (
+                <div key="css" ref={stageRef as Ref<HTMLDivElement>} className="stack-stage">
+                  {cards}
+                </div>
+              )}
+            </div>
+            <StepBar layer={Math.min(layer, HOME - 1)} hint={!touched} onStep={(by) => engineRef.current?.step(by)} />
           </div>
 
           <nav
@@ -282,7 +326,7 @@ export function StackZoom() {
                             current ? "border-blue text-blue" : "border-transparent text-dim hover:text-snow"
                           }`}
                         >
-                          {l.label ?? l.title.toLowerCase()}
+                          {nameOf(i)}
                         </button>
                       </li>
                     );
