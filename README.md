@@ -20,7 +20,7 @@ A one-screen portfolio for an AI engineer who listens first, breaks problems dow
 | **Rotating skills** | The top terminal line cycles through skills: agentic & voice AI, LangGraph, Python, Golang, Java Spring Boot… |
 | **Case-study terminals** | Click a row to print *listened → broke it down → built → proved*, then ask questions about the project. |
 | **Receipts** | Every claim links to its evidence: the repo, the eval scorecard or the résumé. |
-| **In-page résumé** | *read résumé* opens the PDF in a terminal-styled viewer, with open-in-new-tab and download. Phones get a button instead of an embedded PDF. |
+| **In-page résumé** | *read résumé* shows the résumé instantly in a terminal-styled pop-up, using page images loaded ahead of time, with the PDF to open or download. Phones get buttons instead. |
 | **From circuit to agent** (front page) | A powers-of-ten zoom through computing: four transistors become a NAND gate, the gate sits in an ALU, and so on up to an AI agent. The last zoom-out lands on the live homepage at [`/home`](https://nitin-chauhan.vercel.app/home), shrinking the whole tour into the résumé button. Uses HTML-in-Canvas where available and the same zoom in CSS everywhere else; reduced motion gets a plain list. |
 | **Terminal intake** | *tell me your problem* opens a step-by-step terminal that collects the brief and a meeting time and delivers it to Telegram. |
 
@@ -106,7 +106,7 @@ Without them the site still works; the intake shows *"intake is not configured y
 
 ## Edit the content
 
-All text lives in [`src/content/site.ts`](src/content/site.ts): headline, skills, the four offer rows (with the number to draw, repo, receipt, case study and Q&A), credibility line, booking link and contact links. Replace `public/nitin-chauhan-resume.pdf` to update the résumé.
+All text lives in [`src/content/site.ts`](src/content/site.ts): headline, skills, the four offer rows (with the number to draw, repo, receipt, case study and Q&A), credibility line, booking link and contact links. To update the résumé, replace `public/nitin-chauhan-resume.pdf` and run `node scripts/make-resume.mjs`; a test fails if you forget.
 
 ## Deploy
 

@@ -157,6 +157,17 @@ test.describe("the homepage", () => {
   });
 });
 
+test("the résumé is ready before anyone clicks, and its links work", async ({ page }) => {
+  const image = page.waitForResponse((r) => /\/resume-.*\.webp$/.test(r.url()));
+  await page.goto("/home");
+  expect((await image).ok()).toBe(true);
+  await page.getByRole("button", { name: "read résumé" }).click();
+  const picture = page.getByRole("img", { name: /Résumé page 1/ });
+  await expect(picture).toBeVisible();
+  await expect.poll(() => picture.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(1000);
+  await expect(page.getByRole("link", { name: "github.com/thatquietkid", exact: true })).toHaveAttribute("href", "https://github.com/thatquietkid");
+});
+
 test("the top bar is in the same place on both pages", async ({ page }) => {
   const positions = async (path: string) => {
     await page.goto(path);
