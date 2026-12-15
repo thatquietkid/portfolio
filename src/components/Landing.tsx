@@ -55,7 +55,7 @@ export function Landing() {
         </header>
 
         {/* hero */}
-        <main className="grid flex-1 items-center gap-12 py-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+        <main className="grid flex-1 items-center gap-12 py-8 lg:py-3 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
           <section className={`transition-opacity duration-500 ${spotlight ? "lg:opacity-[0.04]" : ""}`}>
             <p className="text-xs text-dim sm:text-sm">
               <span className="text-blue">&gt;</span> {site.rolePrefix}{" "}
