@@ -4,6 +4,8 @@
 
 **Live:** [nitin-chauhan.vercel.app](https://nitin-chauhan.vercel.app)
 
+[![CI](https://github.com/thatquietkid/portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thatquietkid/portfolio/actions/workflows/ci.yml)
+
 A one-screen portfolio for an AI engineer who listens first, breaks problems down to first principles, ships the fix, and proves it with numbers. No scrolling sections, no template: one hero page that shows the work and invites the next problem.
 
 ---
@@ -80,6 +82,19 @@ npm run build        # production build check
 npm run lint
 ```
 
+## Checks
+
+GitHub Actions runs these on every pull request and on `main`:
+
+```bash
+npm run lint && npm run typecheck
+npm run test:unit    # every terminal question gets the right answer
+npx playwright install chromium webkit   # first time only
+npm run build && npm run test:e2e        # both pages in Chrome and Safari's engine, at nine screen sizes
+```
+
+The browser tests use fake Telegram values, so they never send a real message.
+
 To enable the intake locally, create `.env.local` (git-ignored):
 
 ```env
@@ -95,7 +110,7 @@ All text lives in [`src/content/site.ts`](src/content/site.ts): headline, skills
 
 ## Deploy
 
-Hosted on Vercel and connected to this repo: every push to `main` deploys to production. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in the Vercel project's environment variables.
+Hosted on Vercel and connected to this repo: every merge to `main` deploys to production, and each pull request gets a preview. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in the Vercel project's environment variables.
 
 ---
 
