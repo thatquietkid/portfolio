@@ -1,8 +1,11 @@
-// Copy for /stack: each layer is drawn inside the part of the next one it builds.
+import { site } from "./site";
+
+// Copy for the tour on the front page: each layer is drawn inside the part of the next one it builds.
 // After the last one, the tour zooms out onto the homepage.
 // The order must match the figures in lib/stack-figures.ts.
 
 export const stackTitle = "From circuit to agent";
+export const stackPageTitle = `${site.name} | ${stackTitle}`;
 
 export type StackLayer = {
   id: string;

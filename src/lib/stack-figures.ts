@@ -1,5 +1,5 @@
 /**
- * Schematics for the /stack zoom, as SVG markup strings in card pixels.
+ * Schematics for the tour, as SVG markup strings in card pixels.
  * Each figure receives S (the window that holds the previous layer) and
  * B (the box it may draw in); u is 1% of the card's shorter side.
  */

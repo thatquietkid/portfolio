@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
  * Characters near the cursor brighten and turn blue.
  * When `highlight` is set (e.g. "91.8%"), the field draws that text in
  * large blue characters on the left half, fading in and out.
- * `paused` stops drawing while the homepage waits behind the /stack zoom.
+ * `paused` stops drawing while the homepage waits behind the tour.
  * Static single frame when the visitor prefers reduced motion.
  */
 const RAMP = " .·:-=+*<>/{}#";

@@ -2,6 +2,9 @@
 //  Everything about you lives here. Edit text, not layout code.
 // ─────────────────────────────────────────────────────────────
 
+/** Visitors start on the tour; it zooms out onto the homepage. */
+export const paths = { stack: "/", home: "/home" };
+
 export const site = {
   name: "Nitin Chauhan",
   shortName: "nitin",

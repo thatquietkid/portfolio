@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type Ref } from "react";
-import { site } from "@/content/site";
-import { stackGroups, stackLayers, stackTitle, type StackLayer } from "@/content/stack";
+import { paths, site } from "@/content/site";
+import { stackGroups, stackLayers, stackPageTitle, stackTitle, type StackLayer } from "@/content/stack";
 import { createStackEngine, layoutCard, supportsHtmlInCanvas, type StackEngine } from "@/lib/stack-engine";
 import { Landing } from "./Landing";
 import { ResumeViewer } from "./ResumeViewer";
 import { SiteHeader } from "./SiteHeader";
 
 /**
- * /stack: a powers-of-ten zoom through computing that ends on the homepage.
+ * The front page: a powers-of-ten zoom through computing that ends on the homepage.
  * "canvas" and "css" are the same zoom drawn two ways (see lib/stack-engine.ts);
  * "list" is for visitors who prefer reduced motion.
  *
@@ -227,9 +227,9 @@ export function StackZoom() {
   // address and tab title follow the page you are looking at, so reload and share do the right thing
   useEffect(() => {
     if (list || !touched) return;
-    const path = atHome ? "/" : "/stack";
+    const path = atHome ? paths.home : paths.stack;
     if (window.location.pathname !== path) window.history.replaceState(null, "", path);
-    document.title = atHome ? `${site.name} | ${site.role}` : `${stackTitle} | ${site.name}`;
+    document.title = atHome ? `${site.name} | ${site.role}` : stackPageTitle;
   }, [atHome, list, touched]);
 
   // where the rail has to scroll (phones), keep the current layer in view
@@ -265,7 +265,7 @@ export function StackZoom() {
         {header}
         <main ref={stageRef} className="stack-list">
           {cards}
-          <Link href="/" className="w-fit bg-blue px-5 py-3 text-sm font-semibold text-void hover:bg-snow">
+          <Link href={paths.home} className="w-fit bg-blue px-5 py-3 text-sm font-semibold text-void hover:bg-snow">
             continue to the homepage →
           </Link>
         </main>

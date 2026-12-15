@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { credibility, offer, site, type Offer } from "@/content/site";
+import { credibility, offer, paths, site, type Offer } from "@/content/site";
 import { CaseTerminal } from "./CaseTerminal";
 import { CodeField } from "./CodeField";
 import { IntakeTerminal } from "./IntakeTerminal";
@@ -12,11 +12,11 @@ import { RotatingSkill } from "./RotatingSkill";
 import { SiteHeader } from "./SiteHeader";
 
 type LandingProps = {
-  /** False while the homepage waits, unseen, behind the /stack zoom. */
+  /** False while the homepage waits, unseen, behind the tour. */
   visible?: boolean;
   /** Turns true when the homepage is first reached; starts the headline. */
   arrived?: boolean;
-  /** On /stack the homepage is already loaded, so its links zoom instead of navigating. */
+  /** Inside the tour the homepage is already loaded, so its links zoom instead of navigating. */
   onStack?: () => void;
 };
 
@@ -72,7 +72,7 @@ export function Landing({ visible = true, arrived = true, onStack }: LandingProp
               </button>
             </div>
             <p className="mt-6 text-xs text-dim">
-              <Link href="/stack" onClick={toStack} className="hover:text-snow">
+              <Link href={paths.stack} onClick={toStack} className="hover:text-snow">
                 from circuit to agent: how I learnt computing <span className="text-blue">→</span>
               </Link>
             </p>

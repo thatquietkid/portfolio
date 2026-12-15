@@ -1,7 +1,7 @@
 import { drawFigure, type Box } from "./stack-figures";
 
 /**
- * The /stack zoom. Layer k is drawn inside a window of layer k+1, and `z` says
+ * The zoom on the front page. Layer k is drawn inside a window of layer k+1, and `z` says
  * which layer fills the screen. One camera, two ways to draw it:
  *   canvas  HTML-in-Canvas, where the browser has it
  *   css     the same rectangles applied to the cards as CSS transforms

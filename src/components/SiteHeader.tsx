@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { MouseEvent } from "react";
-import { site } from "@/content/site";
+import { paths, site } from "@/content/site";
 
 const profiles = [
   { label: "github", href: site.github },
@@ -34,7 +34,7 @@ export function SiteHeader({
 
   return (
     <header className="flex shrink-0 items-center justify-between gap-4 px-6 py-6 text-xs sm:px-10">
-      <Link href="/" onClick={go("home")} className="whitespace-nowrap font-semibold tracking-tight">
+      <Link href={paths.home} onClick={go("home")} className="whitespace-nowrap font-semibold tracking-tight">
         {site.shortName}
         <span className="text-blue">.</span>chauhan
       </Link>
@@ -44,10 +44,10 @@ export function SiteHeader({
             {p.label}
           </a>
         ))}
-        <Link href="/" onClick={go("home")} aria-current={current === "home" ? "page" : undefined} className={tone("home")}>
+        <Link href={paths.home} onClick={go("home")} aria-current={current === "home" ? "page" : undefined} className={tone("home")}>
           home
         </Link>
-        <Link href="/stack" onClick={go("stack")} aria-current={current === "stack" ? "page" : undefined} className={tone("stack")}>
+        <Link href={paths.stack} onClick={go("stack")} aria-current={current === "stack" ? "page" : undefined} className={tone("stack")}>
           the stack
         </Link>
         <button onClick={onResume} className="text-snow hover:text-blue">

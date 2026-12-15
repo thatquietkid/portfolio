@@ -1,4 +1,4 @@
-/* /stack: one card per layer. Cards are laid out at full stage size and scaled
+/* The tour: one card per layer. Cards are laid out at full stage size and scaled
    by the zoom, so sizes inside them use container units. Fonts, weights, colours
    and title spacing come from the same theme tokens as the homepage. */
 .stack-stage {

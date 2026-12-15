@@ -19,7 +19,7 @@ A one-screen portfolio for an AI engineer who listens first, breaks problems dow
 | **Case-study terminals** | Click a row to print *listened → broke it down → built → proved*, then ask questions about the project. |
 | **Receipts** | Every claim links to its evidence: the repo, the eval scorecard or the résumé. |
 | **In-page résumé** | *read résumé* opens the PDF in a terminal-styled viewer, with open-in-new-tab and download. Phones get a button instead of an embedded PDF. |
-| **From circuit to agent** ([`/stack`](https://nitin-chauhan.vercel.app/stack)) | A powers-of-ten zoom through computing: four transistors become a NAND gate, the gate sits in an ALU, and so on up to an AI agent. The last zoom-out lands on the live homepage, shrinking the whole tour into the résumé button. Uses HTML-in-Canvas where available and the same zoom in CSS everywhere else; reduced motion gets a plain list. |
+| **From circuit to agent** (front page) | A powers-of-ten zoom through computing: four transistors become a NAND gate, the gate sits in an ALU, and so on up to an AI agent. The last zoom-out lands on the live homepage at [`/home`](https://nitin-chauhan.vercel.app/home), shrinking the whole tour into the résumé button. Uses HTML-in-Canvas where available and the same zoom in CSS everywhere else; reduced motion gets a plain list. |
 | **Terminal intake** | *tell me your problem* opens a step-by-step terminal that collects the brief and a meeting time and delivers it to Telegram. |
 
 Everything respects `prefers-reduced-motion`, and the full headline is always available to screen readers and search engines.
@@ -38,10 +38,11 @@ Everything respects `prefers-reduced-motion`, and the full headline is always av
 ```
 src/
 ├── app/
-│   ├── page.tsx              # renders <Landing />
+│   ├── page.tsx              # front page: the tour, renders <StackZoom />
 │   ├── layout.tsx            # fonts: JetBrains Mono + Instrument Serif
 │   ├── globals.css           # black / white / blue theme tokens
-│   ├── stack/                # /stack page and its styles
+│   ├── home/page.tsx         # /home: renders <Landing />
+│   ├── stack.css             # styles for the tour
 │   └── api/intake/route.ts   # POST: validates a brief, forwards it to Telegram
 ├── components/
 │   ├── Landing.tsx           # the one screen: hero, offer list, state wiring
@@ -52,12 +53,12 @@ src/
 │   ├── IntakeTerminal.tsx    # "tell me your problem" pop-up
 │   ├── ResumeViewer.tsx      # in-page résumé reader
 │   ├── SiteHeader.tsx        # top bar shared by both pages
-│   ├── StackZoom.tsx         # /stack: cards, rail, landing on the homepage
+│   ├── StackZoom.tsx         # the tour: cards, rail, landing on the homepage
 │   └── TerminalWindow.tsx    # shared terminal chrome
 ├── lib/stack-engine.ts       # zoom camera, input, canvas and CSS drawing
 ├── lib/stack-figures.ts      # the eight schematics
 ├── lib/answer.ts             # picks Q&A answers: exact → scored keywords → case-study intents → fallback
-├── content/stack.ts          # copy for /stack
+├── content/stack.ts          # copy for the tour
 └── content/site.ts           # ALL copy: headline, skills, offer rows, Q&A, links
 ```
 
