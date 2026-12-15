@@ -40,6 +40,7 @@ src/
 ├── app/
 │   ├── page.tsx              # front page: the tour, renders <StackZoom />
 │   ├── layout.tsx            # fonts: JetBrains Mono + Instrument Serif
+│   ├── icon.svg              # logo; rebuild the other icons with node scripts/make-icons.mjs
 │   ├── globals.css           # black / white / blue theme tokens
 │   ├── home/page.tsx         # /home: renders <Landing />
 │   ├── stack.css             # styles for the tour
