@@ -27,7 +27,7 @@ export function TerminalWindow({
           esc ✕
         </button>
       </div>
-      <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto p-4 text-[13px] leading-relaxed sm:p-5">
+      <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto p-4 text-[0.8125rem] leading-relaxed sm:p-5">
         {children}
       </div>
     </div>

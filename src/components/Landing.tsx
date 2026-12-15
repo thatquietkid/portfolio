@@ -9,12 +9,7 @@ import { IntakeTerminal } from "./IntakeTerminal";
 import { RewriteHeadline } from "./RewriteHeadline";
 import { ResumeViewer } from "./ResumeViewer";
 import { RotatingSkill } from "./RotatingSkill";
-
-const links = [
-  { label: "github", href: site.github },
-  { label: "linkedin", href: site.linkedin },
-  { label: "huggingface", href: site.huggingface },
-];
+import { SiteHeader } from "./SiteHeader";
 
 type LandingProps = {
   /** False while the homepage waits, unseen, behind the /stack zoom. */
@@ -47,30 +42,12 @@ export function Landing({ visible = true, arrived = true, onStack }: LandingProp
         className={`pointer-events-none fixed inset-0 z-0 transition-opacity duration-500 ${spotlight ? "opacity-20" : ""} bg-[radial-gradient(ellipse_70%_70%_at_25%_50%,rgb(5_5_5/0.9)_0%,rgb(5_5_5/0.55)_55%,rgb(5_5_5/0.05)_100%)]`}
       />
 
-      <div className="relative z-10 mx-auto flex min-h-dvh max-w-7xl flex-col px-6 sm:px-10 lg:h-dvh lg:overflow-hidden">
+      <div className="relative z-10 flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
         {/* top bar */}
-        <header className="flex items-center justify-between py-6 text-xs">
-          <span className="font-semibold tracking-tight">
-            {site.shortName}
-            <span className="text-blue">.</span>chauhan
-          </span>
-          <nav aria-label="Profiles" className="flex items-center gap-5 text-dim">
-            {links.map((l) => (
-              <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="hidden hover:text-snow sm:inline">
-                {l.label}
-              </a>
-            ))}
-            <Link href="/stack" onClick={toStack} className="hover:text-snow">
-              the stack
-            </Link>
-            <button onClick={() => setResumeOpen(true)} className="text-snow hover:text-blue">
-              résumé
-            </button>
-          </nav>
-        </header>
+        <SiteHeader current="home" onNavigate={onStack} onResume={() => setResumeOpen(true)} />
 
         {/* hero */}
-        <main className="grid flex-1 items-center gap-12 py-8 lg:py-3 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+        <main className="grid flex-1 items-center gap-12 px-6 py-8 sm:px-10 lg:py-3 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
           <section className={`transition-opacity duration-500 ${spotlight ? "lg:opacity-[0.04]" : ""}`}>
             <p className="text-xs text-dim sm:text-sm">
               <span className="text-blue">&gt;</span> {site.rolePrefix}{" "}
@@ -88,13 +65,14 @@ export function Landing({ visible = true, arrived = true, onStack }: LandingProp
               </button>
               <button
                 onClick={() => setResumeOpen(true)}
+                data-stack-door
                 className="border border-edge px-5 py-3 transition-colors hover:border-snow"
               >
                 read résumé
               </button>
             </div>
             <p className="mt-6 text-xs text-dim">
-              <Link href="/stack" onClick={toStack} data-stack-door className="hover:text-snow">
+              <Link href="/stack" onClick={toStack} className="hover:text-snow">
                 from circuit to agent: how I learnt computing <span className="text-blue">→</span>
               </Link>
             </p>
@@ -157,7 +135,7 @@ export function Landing({ visible = true, arrived = true, onStack }: LandingProp
                           <span> · {o.tag}</span>
                         </p>
                       </div>
-                      <div className="flex flex-col items-end justify-between gap-2 text-[11px]">
+                      <div className="flex flex-col items-end justify-between gap-2 text-[0.6875rem]">
                         <a
                           href={o.receipt.href}
                           target="_blank"
@@ -190,7 +168,7 @@ export function Landing({ visible = true, arrived = true, onStack }: LandingProp
         </main>
 
         {/* bottom bar */}
-        <footer className="flex flex-wrap items-center justify-between gap-3 py-6 text-xs text-dim">
+        <footer className="flex flex-wrap items-center justify-between gap-3 px-6 py-6 text-xs text-dim sm:px-10">
           <span className="flex items-center gap-2">
             <span className="size-1.5 rounded-full bg-blue" aria-hidden />
             open to AI engineering roles &amp; freelance work

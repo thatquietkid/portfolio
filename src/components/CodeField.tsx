@@ -11,7 +11,7 @@ import { useEffect, useRef } from "react";
  * Static single frame when the visitor prefers reduced motion.
  */
 const RAMP = " .·:-=+*<>/{}#";
-const CELL = 15; // px per character cell
+const CELL = 15; // px per character cell at the normal text size
 const FPS = 30;
 
 export function CodeField({ highlight = null, paused = false }: { highlight?: string | null; paused?: boolean }) {
@@ -36,6 +36,7 @@ export function CodeField({ highlight = null, paused = false }: { highlight?: st
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const font = getComputedStyle(document.body).fontFamily;
+    let cell = CELL;
     let cols = 0;
     let rows = 0;
     let raf = 0;
@@ -91,11 +92,13 @@ export function CodeField({ highlight = null, paused = false }: { highlight?: st
       canvas!.style.width = `${w}px`;
       canvas!.style.height = `${h}px`;
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx!.font = `11px ${font}`;
+      const scale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+      cell = CELL * scale;
+      ctx!.font = `${11 * scale}px ${font}`;
       ctx!.textBaseline = "middle";
       ctx!.textAlign = "center";
-      cols = Math.ceil(w / CELL) + 1;
-      rows = Math.ceil(h / CELL) + 1;
+      cols = Math.ceil(w / cell) + 1;
+      rows = Math.ceil(h / cell) + 1;
       buildMask(maskText);
     }
 
@@ -108,12 +111,12 @@ export function CodeField({ highlight = null, paused = false }: { highlight?: st
 
       ctx!.clearRect(0, 0, canvas!.width, canvas!.height);
       const s = t * 0.00035;
-      const r2 = 2 * 160 * 160;
+      const r2 = 2 * (cell * 10.7) ** 2;
 
       for (let j = 0; j < rows; j++) {
-        const y = j * CELL;
+        const y = j * cell;
         for (let i = 0; i < cols; i++) {
-          const x = i * CELL;
+          const x = i * cell;
           // layered waves stand in for noise: cheap and smooth
           const v =
             Math.sin(i * 0.09 + s * 2) +

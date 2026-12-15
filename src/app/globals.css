@@ -14,6 +14,11 @@
   --tracking-display: -0.025em;
 }
 
+/* 16px up to a 1440x800 laptop, then growing with the screen (and never past what fits its height) */
+html {
+  font-size: clamp(100%, min(1.111vw, 2vh), 300%);
+}
+
 body {
   background-color: var(--color-void);
   color: var(--color-snow);

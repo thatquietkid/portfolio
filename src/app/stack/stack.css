@@ -40,12 +40,13 @@ div.stack-stage > .stack-card:not(:first-child) {
 }
 .stack-text {
   position: absolute;
-  left: 6cqw;
-  top: 14cqh;
-  width: 40cqw;
+  left: 2.5rem; /* lines up with the top bar */
+  top: 50%;
+  width: 38cqw;
+  transform: translateY(-50%);
 }
 .stack-era {
-  font-size: clamp(12px, 1.8cqmin, 16px);
+  font-size: clamp(0.75rem, 1.8cqmin, 1rem);
   font-weight: 600;
   color: var(--color-blue);
 }
@@ -53,7 +54,7 @@ div.stack-stage > .stack-card:not(:first-child) {
   margin: 1.4cqmin 0 2.4cqmin;
   font-family: var(--font-instrument-serif), serif;
   font-weight: 400;
-  font-size: clamp(36px, 9cqmin, 96px);
+  font-size: clamp(2.25rem, 11cqmin, 6rem);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
   text-wrap: balance;
@@ -61,25 +62,25 @@ div.stack-stage > .stack-card:not(:first-child) {
 .stack-what {
   max-width: 32rem;
   margin-bottom: 2.4cqmin;
-  font-size: clamp(14px, 1.9cqmin, 16px);
+  font-size: clamp(0.875rem, 1.9cqmin, 1rem);
   line-height: 1.625;
   color: var(--color-dim);
 }
 .stack-ideas {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0.5rem;
   margin-bottom: 2.6cqmin;
 }
 .stack-ideas li {
   border: 1px solid var(--color-edge);
-  padding: 4px 10px;
-  font-size: 12px;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
 }
 .stack-met {
   border-left: 1px solid var(--color-blue);
-  padding-left: 12px;
-  font-size: 12px;
+  padding-left: 0.75rem;
+  font-size: 0.75rem;
   line-height: 1.625;
 }
 .stack-met b {
@@ -100,18 +101,18 @@ div.stack-stage > .stack-card:not(:first-child) {
 .stack-fig :is(path, rect, circle, ellipse) {
   fill: none;
   stroke: currentColor;
-  stroke-width: var(--sw, 1.5px);
+  stroke-width: var(--sw, 0.09375rem);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .stack-fig .thick {
-  stroke-width: calc(var(--sw, 1.5px) * 1.8);
+  stroke-width: calc(var(--sw, 0.09375rem) * 1.8);
 }
 .stack-fig .soft {
   stroke: #2c3f66;
 }
 .stack-fig .dash {
-  stroke-dasharray: 6 6;
+  stroke-dasharray: 0.375rem 0.375rem;
 }
 .stack-fig .dot,
 .stack-fig .pt {
@@ -141,14 +142,16 @@ div.stack-stage > .stack-card:not(:first-child) {
   background: #000;
   text-align: center;
   font-family: var(--font-instrument-serif), serif;
-  font-size: clamp(15px, 3cqmin, 34px);
+  font-size: clamp(0.9375rem, 3cqmin, 2.125rem);
   line-height: 1.05;
   color: var(--color-dim);
 }
-@container (aspect-ratio < 1) {
+@container (aspect-ratio < 1.25) {
   .stack-text {
+    left: clamp(1.5rem, 5cqw, 2.5rem);
     top: 7cqh;
-    width: 88cqw;
+    width: 86cqw;
+    transform: none;
   }
   .stack-ideas {
     display: none;
@@ -158,10 +161,10 @@ div.stack-stage > .stack-card:not(:first-child) {
 /* reduced motion: the same cards as a plain list */
 .stack-list {
   display: grid;
-  gap: 20px;
-  max-width: 1240px;
+  gap: 1.25rem;
+  max-width: 77.5rem;
   margin: 0 auto;
-  padding: 8px 24px 32px;
+  padding: 0.5rem 1.5rem 2rem;
 }
 .stack-list .stack-card {
   aspect-ratio: 16 / 10;

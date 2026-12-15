@@ -7,6 +7,7 @@ import { stackGroups, stackLayers, stackTitle, type StackLayer } from "@/content
 import { createStackEngine, layoutCard, supportsHtmlInCanvas, type StackEngine } from "@/lib/stack-engine";
 import { Landing } from "./Landing";
 import { ResumeViewer } from "./ResumeViewer";
+import { SiteHeader } from "./SiteHeader";
 
 /**
  * /stack: a powers-of-ten zoom through computing that ends on the homepage.
@@ -14,12 +15,11 @@ import { ResumeViewer } from "./ResumeViewer";
  * "list" is for visitors who prefer reduced motion.
  *
  * The last step is the real homepage, waiting behind the tour. The whole tour
- * shrinks into the homepage's own "from circuit to agent" link.
+ * shrinks into the homepage's "read résumé" button.
  */
 type Mode = "canvas" | "css" | "list";
 
 const HOME = stackLayers.length; // one step past the last card
-const DOOR = 0.08; // size of the tour, relative to the screen, as it reaches the link
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
 function subscribeMode(onChange: () => void) {
@@ -34,10 +34,13 @@ function currentMode(): Mode {
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
+/** Where the tour ends up: the still point of the zoom, and its final size relative to the screen. */
+type Door = { x: number; y: number; k: number };
+
 /** Draws the last step: progress 0 = tour fills the screen, 1 = homepage does. */
-function drawExit(progress: number, tour: HTMLElement, home: HTMLElement, pivot: { x: number; y: number }) {
-  const s = DOOR ** progress;
-  const origin = `${pivot.x}px ${pivot.y}px`;
+function drawExit(progress: number, tour: HTMLElement, home: HTMLElement, door: Door) {
+  const s = door.k ** progress;
+  const origin = `${door.x}px ${door.y}px`;
   const moving = progress > 0 && progress < 1;
 
   tour.style.visibility = progress === 1 ? "hidden" : "visible";
@@ -49,7 +52,7 @@ function drawExit(progress: number, tour: HTMLElement, home: HTMLElement, pivot:
   // `transform: none` at rest, so the homepage's fixed background and pop-ups behave normally
   home.style.visibility = progress === 0 ? "hidden" : "visible";
   home.style.transformOrigin = origin;
-  home.style.transform = moving ? `scale(${s / DOOR})` : "none";
+  home.style.transform = moving ? `scale(${s / door.k})` : "none";
   home.style.opacity = moving ? String(clamp01((1 - s) * 1.6)) : "1";
 }
 
@@ -116,26 +119,28 @@ export function StackZoom() {
     }
 
     let progress = 0;
-    let pivot: { x: number; y: number } | null = null;
+    let door: Door | null = null;
 
-    /** The one point that stays still while the tour shrinks onto the link. */
-    function findPivot(home: HTMLElement) {
+    /** Fits the tour exactly inside the button it shrinks into. */
+    function findDoor(home: HTMLElement): Door {
       home.style.transform = "none";
-      const door = home.querySelector("[data-stack-door]")?.getBoundingClientRect();
       const W = home.clientWidth;
       const H = home.clientHeight;
-      const x = door ? door.left + door.width / 2 : W / 2;
-      const y = door ? door.top + door.height / 2 : H / 2;
-      return { x: (x - (DOOR * W) / 2) / (1 - DOOR), y: (y - (DOOR * H) / 2) / (1 - DOOR) };
+      const b = home.querySelector("[data-stack-door]")?.getBoundingClientRect();
+      if (!b) return { x: W / 2, y: H / 2, k: 0.06 };
+      const k = Math.min(b.width / W, b.height / H);
+      const x = b.left + b.width / 2 - (k * W) / 2;
+      const y = b.top + b.height / 2 - (k * H) / 2;
+      return { x: x / (1 - k), y: y / (1 - k), k };
     }
 
     function onExit(p: number) {
       const tour = tourRef.current;
       const home = homeRef.current;
       if (!tour || !home) return;
-      if (!pivot || progress === 0 || progress === 1) pivot = findPivot(home);
+      if (!door || progress === 0 || progress === 1) door = findDoor(home);
       progress = p;
-      drawExit(p, tour, home, pivot);
+      drawExit(p, tour, home, door);
       setHomeVisible(p > 0);
       if (p > 0.85) setArrived(true);
     }
@@ -178,41 +183,29 @@ export function StackZoom() {
     document.title = atHome ? `${site.name} | ${site.role}` : `${stackTitle} | ${site.name}`;
   }, [atHome, list, touched]);
 
-  // on phones the rail scrolls sideways: keep the current layer in view
+  // where the rail has to scroll (phones), keep the current layer in view
   useEffect(() => {
     const rail = railRef.current;
     const b = rail?.querySelector<HTMLElement>("[aria-current]");
-    if (rail && b && rail.scrollWidth > rail.clientWidth) {
-      rail.scrollTo({ left: b.offsetLeft - rail.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" });
-    }
+    if (!rail || !b) return;
+    rail.scrollTo({
+      left: b.offsetLeft - rail.clientWidth / 2 + b.offsetWidth / 2,
+      top: b.offsetTop - rail.clientHeight / 2 + b.offsetHeight / 2,
+      behavior: "smooth",
+    });
   }, [layer]);
-
-  const zoomHome = (e: React.MouseEvent) => {
-    if (!engineRef.current || e.metaKey || e.ctrlKey) return; // list mode, or "open in new tab"
-    e.preventDefault();
-    engineRef.current.go(HOME);
-  };
 
   const cards = stackLayers.map((l, i) => <Card key={l.id} layer={l} i={i} />);
 
   const header = (
-    <header className="flex items-center justify-between gap-4 px-6 py-5 text-xs sm:px-10">
-      <Link href="/" onClick={zoomHome} className="whitespace-nowrap font-semibold tracking-tight hover:text-blue">
-        {site.shortName}
-        <span className="text-blue">.</span>chauhan
-      </Link>
-      <h1 className="hidden text-dim sm:block">
-        <span className="text-blue">&gt;</span> from circuit to agent
-      </h1>
-      <nav aria-label="Site" className="flex items-center gap-5 text-dim">
-        <Link href="/" onClick={zoomHome} className="hover:text-snow">
-          home
-        </Link>
-        <button onClick={() => setResumeOpen(true)} className="text-snow hover:text-blue">
-          résumé
-        </button>
-      </nav>
-    </header>
+    <>
+      <SiteHeader
+        current="stack"
+        onNavigate={list ? undefined : () => engineRef.current?.go(HOME)}
+        onResume={() => setResumeOpen(true)}
+      />
+      <h1 className="sr-only">{stackTitle}</h1>
+    </>
   );
 
   const resume = <ResumeViewer open={resumeOpen} onClose={() => setResumeOpen(false)} />;
@@ -257,7 +250,7 @@ export function StackZoom() {
               </div>
             )}
             <p
-              className={`pointer-events-none absolute left-[6%] z-20 whitespace-nowrap border border-edge bg-void/85 px-4 py-2 text-xs text-dim transition-opacity duration-500 max-md:top-[43%] md:bottom-6 ${touched ? "opacity-0" : ""}`}
+              className={`pointer-events-none absolute left-6 z-20 sm:left-10 whitespace-nowrap border border-edge bg-void/85 px-4 py-2 text-xs text-dim transition-opacity duration-500 max-md:top-[43%] md:bottom-6 ${touched ? "opacity-0" : ""}`}
             >
               <span className="md:hidden">swipe up to zoom out</span>
               <span className="max-md:hidden">
@@ -269,7 +262,7 @@ export function StackZoom() {
           <nav
             ref={railRef}
             aria-label="Layers, by where I learnt them"
-            className="relative flex shrink-0 overflow-x-auto border-t border-edge text-xs md:w-56 md:flex-col md:justify-center md:gap-5 md:overflow-visible md:border-l md:border-t-0 md:px-5"
+            className="relative flex shrink-0 overflow-x-auto border-t border-edge text-xs md:w-60 md:flex-col md:justify-center-safe md:gap-5 md:overflow-x-hidden md:overflow-y-auto md:border-l md:border-t-0 md:px-5"
           >
             {stackGroups.map((g) => (
               <div key={g.name} className="shrink-0 px-4 py-2 md:p-0">

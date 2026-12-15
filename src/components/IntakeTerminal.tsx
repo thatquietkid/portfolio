@@ -169,7 +169,7 @@ export function IntakeTerminal({ open, onClose }: { open: boolean; onClose: () =
         title="nitin@portfolio: ~/intake"
         onClose={onClose}
         bodyRef={bodyRef}
-        className="intake-pop h-[min(560px,85dvh)] w-full max-w-2xl"
+        className="intake-pop h-[min(35rem,85dvh)] w-full max-w-2xl"
       >
         <p className="text-dim">
           <span className="text-blue">❯</span> ./intake

@@ -132,7 +132,7 @@ const FIGURES: Figure[] = [
       o += tx(S.x + S.w / 2, S.y + S.h + FS * 1.6, 'runs on the', 'middle', 'b') + tx(S.x + S.w / 2, S.y + S.h + FS * 2.8, 'operating system', 'middle', 'b');
     } else {
       o += arrow(S.x + S.w / 2, ly + rh / 2, S.x + S.w / 2, S.y - 1.2 * u, u);
-      o += tx(S.x - 2 * u, S.y + S.h / 2 - .4 * u, 'runs on the', 'end', 'b') + tx(S.x - 2 * u, S.y + S.h / 2 + 2 * u, 'operating system', 'end', 'b');
+      if (S.x - 2 * u - 16 * FS * .62 > B.x) o += tx(S.x - 2 * u, S.y + S.h / 2 - .4 * u, 'runs on the', 'end', 'b') + tx(S.x - 2 * u, S.y + S.h / 2 + 2 * u, 'operating system', 'end', 'b');
     }
     return o;
   },

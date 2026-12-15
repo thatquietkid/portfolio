@@ -48,17 +48,17 @@ export function supportsHtmlInCanvas(): boolean {
 
 /** Places the window and draws the schematic for one card at W×H. */
 export function layoutCard(el: HTMLElement, i: number, W: number, H: number): Window | null {
-  const tall = W < H;
+  const tall = W < H * 1.25; // text above the figure; keep in step with stack.css
   const u = Math.min(W, H) / 100;
   const B: Box = tall
     ? { x: 0.08 * W, y: 0.52 * H, w: 0.84 * W, h: 0.4 * H }
-    : { x: 0.5 * W, y: 0.14 * H, w: 0.44 * W, h: 0.76 * H };
+    : { x: 0.47 * W, y: 0.11 * H, w: 0.49 * W, h: 0.78 * H };
   let S: Box | null = null;
   let win: Window | null = null;
 
   const slot = el.querySelector<HTMLElement>(".stack-slot");
   if (slot) {
-    const k = tall ? 0.17 : 0.2;
+    const k = tall ? 0.17 : 0.22;
     const w = k * W;
     const h = k * H;
     const m = 6 * u;
